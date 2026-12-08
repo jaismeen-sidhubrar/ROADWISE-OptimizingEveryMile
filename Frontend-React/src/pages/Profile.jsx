@@ -1,26 +1,72 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useAuth } from "../context/AuthContext";
+import {
+    updateMyProfile,
+    geocodeAddress,
+} from "../services/profileService";
 import "../styles/profile.css";
 
 export default function Profile() {
-    const [user, setUser] = useState({
-        name: "Your Name",
-        email: "your@email.com",
+    const { refreshUser, updateUser } = useAuth();
+
+    const [user, setUser] = useState(null);
+
+    const [form, setForm] = useState({
+        name: "",
+        email: "",
         phone: "",
         homeAddress: "",
         profilePic: "",
-        username: "@yourusername",
+        username: "",
     });
 
-    const [form, setForm] = useState({ ...user });
     const [errors, setErrors] = useState({});
     const [isEditing, setIsEditing] = useState(false);
 
-    const [imageFile, setImageFile] = useState(null);
-    const [preview, setPreview] = useState(user.profilePic);
+    const [preview, setPreview] = useState("");
+    const [removePhoto, setRemovePhoto] = useState(false);
 
-    const initials = user.name
+    const [loading, setLoading] = useState(true);
+    const [saving, setSaving] = useState(false);
+    const [apiError, setApiError] = useState("");
+
+    // Fetch actual profile data from backend
+    useEffect(() => {
+        let active = true;
+
+        refreshUser()
+            .then((data) => {
+                if (!active) return;
+
+                setUser(data);
+
+                setForm({
+                    name: data.name || "",
+                    email: data.email || "",
+                    phone: data.phone || "",
+                    homeAddress: data.homeAddress || "",
+                    profilePic: data.profilePic || "",
+                    username: data.username || "",
+                });
+
+                setPreview(data.profilePic || "");
+            })
+            .catch((err) => {
+                if (active) setApiError(err.message);
+            })
+            .finally(() => {
+                if (active) setLoading(false);
+            });
+
+        return () => {
+            active = false;
+        };
+    }, [refreshUser]);
+
+    const initials = (user?.name || "U")
         .split(" ")
+        .filter(Boolean)
         .map((word) => word[0])
         .join("")
         .slice(0, 2)
@@ -40,23 +86,29 @@ export default function Profile() {
         }));
     };
 
+    // Local image preview
     const handleImageChange = (e) => {
-    const file = e.target.files[0];
+        const file = e.target.files[0];
 
-    if (!file) return;
+        if (!file) return;
 
-    if (!file.type.startsWith("image/")) return;
+        if (!file.type.startsWith("image/")) {
+            setApiError("Please select a valid image.");
+            return;
+        }
 
-    if (file.size > 5 * 1024 * 1024) {
-        alert("Image size must be less than 5 MB");
-        return;
-    }
+        if (file.size > 5 * 1024 * 1024) {
+            setApiError("Image size must be less than 5 MB.");
+            return;
+        }
 
-    setImageFile(file);
-    setPreview(URL.createObjectURL(file));
-};
+        setApiError("");
+        setRemovePhoto(false);
+        setPreview(URL.createObjectURL(file));
+    };
 
-    const handleSave = (e) => {
+    // Save updated profile to backend
+    const handleSave = async (e) => {
         e.preventDefault();
 
         const newErrors = {};
@@ -77,11 +129,80 @@ export default function Profile() {
 
         if (Object.keys(newErrors).length > 0) return;
 
-        setUser(form);
+        setSaving(true);
+        setApiError("");
+
+        try {
+            // Backend requires coordinates with a non-empty home address
+            const coordinates = await geocodeAddress(
+                form.homeAddress.trim()
+            );
+
+            const profileData = {
+                name: form.name.trim(),
+                phone: form.phone.trim(),
+                homeAddress: form.homeAddress.trim(),
+                ...coordinates,
+            };
+
+            // Clear existing profile picture if requested
+            if (removePhoto) {
+                profileData.profilePic = "";
+            }
+
+            const updatedData = await updateMyProfile(profileData);
+
+            // Update local component state
+            setUser(updatedData);
+
+            setForm({
+                name: updatedData.name || "",
+                email: updatedData.email || "",
+                phone: updatedData.phone || "",
+                homeAddress: updatedData.homeAddress || "",
+                profilePic: updatedData.profilePic || "",
+                username: updatedData.username || "",
+            });
+
+            setPreview(updatedData.profilePic || "");
+
+            // Update AuthContext and localStorage cache
+            updateUser(updatedData);
+
+            setRemovePhoto(false);
+            setIsEditing(false);
+        } catch (err) {
+            setApiError(err.message);
+        } finally {
+            setSaving(false);
+        }
+    };
+
+    const handleCancel = () => {
+        setForm({
+            name: user.name || "",
+            email: user.email || "",
+            phone: user.phone || "",
+            homeAddress: user.homeAddress || "",
+            profilePic: user.profilePic || "",
+            username: user.username || "",
+        });
+
+        setPreview(user.profilePic || "");
+        setRemovePhoto(false);
+        setErrors({});
+        setApiError("");
         setIsEditing(false);
     };
 
-    
+    if (loading) {
+        return <p>Loading profile...</p>;
+    }
+
+    if (!user) {
+        return <p>{apiError || "Unable to load profile."}</p>;
+    }
+
     return (
         <main className="profile-page">
             <div className="container">
@@ -117,9 +238,14 @@ export default function Profile() {
                         <div className="avatar-frame">
                             <div className="avatar-preview">
                                 {preview ? (
-                                    <img src={preview} alt="Profile preview" />
+                                    <img
+                                        src={preview}
+                                        alt="Profile preview"
+                                    />
                                 ) : (
-                                    <span className="avatar-initials">{initials}</span>
+                                    <span className="avatar-initials">
+                                        {initials}
+                                    </span>
                                 )}
                             </div>
 
@@ -127,13 +253,18 @@ export default function Profile() {
                                 type="button"
                                 className="avatar-edit-btn"
                                 aria-label="Edit profile picture"
+                                onClick={() =>
+                                    document.getElementById("profile-image").click()
+                                }
                             >
                                 ✎
                             </button>
                         </div>
 
                         <h3>{user.name}</h3>
-                        <p className="avatar-username">{user.username}</p>
+                        <p className="avatar-username">
+                            {user.username}
+                        </p>
 
                         <div className="avatar-actions">
 
@@ -148,7 +279,9 @@ export default function Profile() {
                             <button
                                 type="button"
                                 className="btn-primary"
-                                onClick={() => document.getElementById("profile-image").click()}
+                                onClick={() =>
+                                    document.getElementById("profile-image").click()
+                                }
                             >
                                 Change Photo
                             </button>
@@ -158,7 +291,7 @@ export default function Profile() {
                                 className="btn-secondary"
                                 onClick={() => {
                                     setPreview("");
-                                    setImageFile(null);
+                                    setRemovePhoto(true);
                                 }}
                             >
                                 Remove Photo
@@ -188,6 +321,12 @@ export default function Profile() {
 
                         <form onSubmit={handleSave} noValidate>
 
+                            {apiError && (
+                                <p className="field-error" role="alert">
+                                    {apiError}
+                                </p>
+                            )}
+
                             {/* Personal Information */}
                             <div className="profile-form-section">
                                 <div className="form-section-head">
@@ -206,6 +345,7 @@ export default function Profile() {
                                             placeholder="Enter your full name"
                                             disabled={!isEditing}
                                         />
+
                                         {errors.name && (
                                             <p className="field-error">
                                                 {errors.name}
@@ -221,6 +361,7 @@ export default function Profile() {
                                             value={form.email}
                                             disabled
                                         />
+
                                         <p className="field-note">
                                             Email address cannot be changed here.
                                         </p>
@@ -238,6 +379,7 @@ export default function Profile() {
                                             placeholder="Enter phone number"
                                             disabled={!isEditing}
                                         />
+
                                         {errors.phone && (
                                             <p className="field-error">
                                                 {errors.phone}
@@ -255,6 +397,7 @@ export default function Profile() {
                                             placeholder="Enter your home address"
                                             disabled={!isEditing}
                                         />
+
                                         {errors.homeAddress && (
                                             <p className="field-error">
                                                 {errors.homeAddress}
@@ -279,11 +422,8 @@ export default function Profile() {
                                         <button
                                             type="button"
                                             className="btn-secondary"
-                                            onClick={() => {
-                                                setForm(user);
-                                                setErrors({});
-                                                setIsEditing(false);
-                                            }}
+                                            onClick={handleCancel}
+                                            disabled={saving}
                                         >
                                             Cancel
                                         </button>
@@ -303,8 +443,11 @@ export default function Profile() {
                                         <button
                                             type="submit"
                                             className="btn-primary"
+                                            disabled={saving}
                                         >
-                                            Save Changes
+                                            {saving
+                                                ? "Saving..."
+                                                : "Save Changes"}
                                         </button>
                                     )}
 
