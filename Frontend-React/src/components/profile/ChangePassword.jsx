@@ -9,11 +9,13 @@ export default function ChangePassword({ onSubmit }) {
   });
 
   const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
+    setSuccess("");
 
     if (form.newPassword.length < 8) {
       setError("Password must contain at least 8 characters.");
@@ -27,6 +29,7 @@ export default function ChangePassword({ onSubmit }) {
 
     try {
       setLoading(true);
+
       await onSubmit(form.currentPassword, form.newPassword);
 
       setForm({
@@ -34,6 +37,8 @@ export default function ChangePassword({ onSubmit }) {
         newPassword: "",
         confirmPassword: "",
       });
+
+      setSuccess("Password changed successfully!");
     } catch (err) {
       setError(err.message || "Unable to change password");
     } finally {
@@ -68,8 +73,13 @@ export default function ChangePassword({ onSubmit }) {
         ))}
 
         {error && <p className="field-error">{error}</p>}
+        {success && <p className="field-success">{success}</p>}
 
-        <button type="submit" disabled={loading}>
+        <button
+          type="submit"
+          className="profile-action-btn"
+          disabled={loading}
+        >
           {loading ? "Updating..." : "Update Password"}
         </button>
       </form>

@@ -1,9 +1,11 @@
+import { useState } from "react";
 
 export default function DeleteAccountModal({
   onClose,
   onConfirm,
   loading,
 }) {
+  const [password, setPassword] = useState("");
   return (
     <div className="signup-overlay">
       <div className="confirm-modal">
@@ -15,6 +17,14 @@ export default function DeleteAccountModal({
           This action is permanent. Your account and associated
           information may no longer be recoverable.
         </p>
+
+        <input
+          type="password"
+          placeholder="Enter your password to confirm"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          required
+        />
 
         <div className="confirm-modal-actions">
           <button
@@ -28,8 +38,8 @@ export default function DeleteAccountModal({
           <button
             type="button"
             className="btn-danger"
-            onClick={onConfirm}
-            disabled={loading}
+            onClick={() => onConfirm(password)}
+            disabled={loading || !password.trim()}
           >
             {loading ? "Deleting..." : "Delete Account"}
           </button>
