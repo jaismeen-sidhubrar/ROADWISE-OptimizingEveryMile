@@ -750,3 +750,61 @@
   font-weight: 600;
   margin-top: 10px;
 }
+
+/* DELETE ACCOUNT CONFIRMATION OVERLAY */
+.signup-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    background: rgba(0, 0, 0, 0.65);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+/* DELETE ACCOUNT MODAL */
+.confirm-modal {
+    position: relative;
+    width: min(400px, 100%);
+    padding: 38px;
+    border-radius: 20px;
+    background: var(--cream);
+    box-shadow: 0 40px 100px rgba(0, 0, 0, 0.3);
+    text-align: center;
+}
+
+.confirm-modal input {
+    width: 100%;
+    box-sizing: border-box;
+    margin-top: 20px;
+    padding: 13px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+}
+
+.confirm-modal-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 26px;
+}
+
+.confirm-modal-actions button {
+    flex: 1;
+    padding: 12px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-weight: 700;
+}
+
+.confirm-modal-actions .btn-danger {
+    background: #c65b4a;
+    color: white;
+    border: 1px solid #c65b4a;
+}
+
+.confirm-modal-actions .btn-secondary {
+    background: white;
+    color: var(--black);
+    border: 1px solid var(--border);
+}

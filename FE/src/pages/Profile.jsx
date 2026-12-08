@@ -517,6 +517,15 @@ export default function Profile() {
                     </section>
                 </section>
             </div>
+
+            {showDeleteModal && (
+                <DeleteAccountModal
+                    onClose={() => setShowDeleteModal(false)}
+                    onConfirm={handleDeleteAccount}
+                    loading={deleteLoading}
+                />
+            )}
+
         </main>
     );
 }

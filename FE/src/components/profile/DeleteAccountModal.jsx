@@ -7,7 +7,7 @@ export default function DeleteAccountModal({
 }) {
   const [password, setPassword] = useState("");
   return (
-    <div className="signup-overlay">
+    <div className="signup-overlay active">
       <div className="confirm-modal">
         <div className="confirm-icon">!</div>
 
