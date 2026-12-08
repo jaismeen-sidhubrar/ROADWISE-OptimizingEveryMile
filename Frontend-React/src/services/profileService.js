@@ -1,4 +1,3 @@
-
 import { api } from "./api";
 
 export const getMyProfile = () => {
@@ -10,6 +9,13 @@ export const updateMyProfile = (profileData) => {
     method: "PUT",
     body: profileData,
   });
+};
+
+export const deleteMyAccount = (password) => {
+    return api("/auth/me", {
+        method: "DELETE",
+        body: { password },
+    });
 };
 
 export async function geocodeAddress(address) {
