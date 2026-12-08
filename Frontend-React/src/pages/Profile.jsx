@@ -455,6 +455,7 @@ export default function Profile() {
                             </div>
 
                         </form>
+                        <ChangePassword onSubmit={handlePasswordChange} />
                     </section>
                 </section>
             </div>
