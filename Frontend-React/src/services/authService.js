@@ -18,3 +18,21 @@ export async function loginUser(credentials) {
 
   return data;
 }
+
+export async function signupUser(userData) {
+  const response = await fetch(`${API_URL}/api/auth/signup`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(userData),
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.message || "Signup failed");
+  }
+
+  return data;
+}

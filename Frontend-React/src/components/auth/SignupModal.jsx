@@ -1,5 +1,6 @@
 import { validateSignup } from "../../utils/validation";
 import { useState } from "react";
+import { signupUser } from "../../services/authService";
 
 export default function SignupModal({ onClose, onSwitch }) {
     const [form, setForm] = useState({
@@ -11,10 +12,22 @@ export default function SignupModal({ onClose, onSwitch }) {
     const [errors, setErrors] = useState({});
 
     const handleChange = (e) => {
-        setForm({ ...form, [e.target.name]: e.target.value });
+        const { name, value } = e.target;
+
+        setForm({ ...form, [name]: value });
+
+        setErrors((prev) => ({
+            ...prev,
+            [name]: "",
+        }));
+
+        setError("");
     };
 
-    const handleSubmit = (e) => {
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState("");
+
+    const handleSubmit = async (e) => {
         e.preventDefault();
 
         const validationErrors = validateSignup(form);
@@ -24,8 +37,18 @@ export default function SignupModal({ onClose, onSwitch }) {
             return;
         }
 
-        setErrors({});
-        // Continue to signup API integration.
+        setLoading(true);
+        setError("");
+
+        try {
+            const { confirmPassword, ...userData } = form;
+            await signupUser(userData);
+            onSwitch();
+        } catch (err) {
+            setError(err.message);
+        } finally {
+            setLoading(false);
+        }
     };
 
     return (
@@ -89,7 +112,10 @@ export default function SignupModal({ onClose, onSwitch }) {
                         <p className="form-error">{errors.confirmPassword}</p>
                     )}
 
-                    <button type="submit">Create Account</button>
+                    {error && <p className="form-error">{error}</p>}
+                    <button type="submit" disabled={loading}>
+                        {loading ? "Creating Account..." : "Create Account"}
+                    </button>
                 </form>
 
 
