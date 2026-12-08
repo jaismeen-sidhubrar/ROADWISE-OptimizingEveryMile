@@ -1,129 +1,211 @@
-import { validateSignup } from "../../utils/validation";
+
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+
+import { validateSignup } from "../../utils/validation";
 import { signupUser } from "../../services/authService";
+import { useAuth } from "../../context/AuthContext";
 
 export default function SignupModal({ onClose, onSwitch }) {
-    const [form, setForm] = useState({
-        name: "",
-        email: "",
-        password: "",
-        confirmPassword: "",
-    });
-    const [errors, setErrors] = useState({});
+  const { login } = useAuth();
+  const navigate = useNavigate();
 
-    const handleChange = (e) => {
-        const { name, value } = e.target;
+  const [form, setForm] = useState({
+    name: "",
+    email: "",
+    password: "",
+    confirmPassword: "",
+  });
 
-        setForm({ ...form, [name]: value });
+  const [errors, setErrors] = useState({});
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
-        setErrors((prev) => ({
-            ...prev,
-            [name]: "",
-        }));
+  const handleChange = (e) => {
+    const { name, value } = e.target;
 
-        setError("");
-    };
+    setForm((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
 
-    const [loading, setLoading] = useState(false);
-    const [error, setError] = useState("");
+    setErrors((prev) => ({
+      ...prev,
+      [name]: "",
+    }));
 
-    const handleSubmit = async (e) => {
-        e.preventDefault();
+    setError("");
+  };
 
-        const validationErrors = validateSignup(form);
+  const handleSubmit = async (e) => {
+    e.preventDefault();
 
-        if (Object.keys(validationErrors).length > 0) {
-            setErrors(validationErrors);
-            return;
-        }
+    const validationErrors = validateSignup(form);
 
-        setLoading(true);
-        setError("");
+    if (Object.keys(validationErrors).length > 0) {
+      setErrors(validationErrors);
+      return;
+    }
 
-        try {
-            const { confirmPassword, ...userData } = form;
-            await signupUser(userData);
-            onSwitch();
-        } catch (err) {
-            setError(err.message);
-        } finally {
-            setLoading(false);
-        }
-    };
+    setLoading(true);
+    setError("");
+    setErrors({});
 
-    return (
-        <div className="auth-overlay">
-            <div className="auth-modal">
-                <button className="auth-close" onClick={onClose}>×</button>
+    try {
+      const { confirmPassword, ...userData } = form;
 
-                <h2>Create Account</h2>
-                <p>Join RoadWise today</p>
+      const data = await signupUser(userData);
 
+      login(data);
+      onClose();
+      navigate("/dashboard");
+    } catch (err) {
+      setError(err.message || "Unable to create account. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
 
-                <form onSubmit={handleSubmit}>
-                    <label>Full Name</label>
-                    <input
-                        name="name"
-                        value={form.name}
-                        onChange={handleChange}
-                        placeholder="Enter your name"
-                        required
-                    />
-                    {errors.name && (
-                        <p className="form-error">{errors.name}</p>
-                    )}
+  return (
+    <div
+      className="auth-overlay"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div
+        className="auth-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="signup-title"
+      >
+        <button
+          type="button"
+          className="auth-close"
+          onClick={onClose}
+          aria-label="Close signup"
+        >
+          ×
+        </button>
 
-                    <label>Email</label>
-                    <input
-                        type="email"
-                        name="email"
-                        value={form.email}
-                        onChange={handleChange}
-                        placeholder="Enter your email"
-                        required
-                    />
-                    {errors.email && (
-                        <p className="form-error">{errors.email}</p>
-                    )}
-
-                    <label>Password</label>
-                    <input
-                        type="password"
-                        name="password"
-                        value={form.password}
-                        onChange={handleChange}
-                        placeholder="Create a password"
-                        required
-                    />
-                    {errors.password && (
-                        <p className="form-error">{errors.password}</p>
-                    )}
-
-                    <label>Confirm Password</label>
-                    <input
-                        type="password"
-                        name="confirmPassword"
-                        value={form.confirmPassword}
-                        onChange={handleChange}
-                        placeholder="Confirm password"
-                        required
-                    />
-                    {errors.confirmPassword && (
-                        <p className="form-error">{errors.confirmPassword}</p>
-                    )}
-
-                    {error && <p className="form-error">{error}</p>}
-                    <button type="submit" disabled={loading}>
-                        {loading ? "Creating Account..." : "Create Account"}
-                    </button>
-                </form>
-
-
-                <p>
-                    Already have an account?{" "}
-                    <button onClick={onSwitch}>Login</button>
-                </p>
-            </div>
+        <div className="auth-logo">
+          <div className="logo-mark">R</div>
+          <span>ROAD<span>WISE</span></span>
         </div>
-    );
+
+        <span className="auth-eyebrow">GET STARTED</span>
+
+        <h2 id="signup-title">Create Account</h2>
+
+        <p className="auth-subtitle">
+          Join RoadWise today
+        </p>
+
+        <form className="auth-form" onSubmit={handleSubmit}>
+          <div className="auth-field">
+            <label htmlFor="signup-name">Full Name</label>
+
+            <input
+              id="signup-name"
+              type="text"
+              name="name"
+              value={form.name}
+              onChange={handleChange}
+              placeholder="Enter your full name"
+              autoComplete="name"
+              required
+            />
+
+            {errors.name && (
+              <p className="form-error">{errors.name}</p>
+            )}
+          </div>
+
+          <div className="auth-field">
+            <label htmlFor="signup-email">Email Address</label>
+
+            <input
+              id="signup-email"
+              type="email"
+              name="email"
+              value={form.email}
+              onChange={handleChange}
+              placeholder="Enter your email"
+              autoComplete="email"
+              required
+            />
+
+            {errors.email && (
+              <p className="form-error">{errors.email}</p>
+            )}
+          </div>
+
+          <div className="auth-field">
+            <label htmlFor="signup-password">Password</label>
+
+            <input
+              id="signup-password"
+              type="password"
+              name="password"
+              value={form.password}
+              onChange={handleChange}
+              placeholder="Create a password"
+              autoComplete="new-password"
+              required
+            />
+
+            {errors.password && (
+              <p className="form-error">{errors.password}</p>
+            )}
+          </div>
+
+          <div className="auth-field">
+            <label htmlFor="signup-confirm-password">
+              Confirm Password
+            </label>
+
+            <input
+              id="signup-confirm-password"
+              type="password"
+              name="confirmPassword"
+              value={form.confirmPassword}
+              onChange={handleChange}
+              placeholder="Confirm your password"
+              autoComplete="new-password"
+              required
+            />
+
+            {errors.confirmPassword && (
+              <p className="form-error">
+                {errors.confirmPassword}
+              </p>
+            )}
+          </div>
+
+          {error && (
+            <p className="form-error" role="alert">
+              {error}
+            </p>
+          )}
+
+          <button
+            type="submit"
+            className="auth-submit"
+            disabled={loading}
+          >
+            {loading ? "Creating Account..." : "Create Account"}
+            {!loading && <span>→</span>}
+          </button>
+        </form>
+
+        <p className="auth-switch">
+          Already have an account?
+
+          <button type="button" onClick={onSwitch}>
+            Login
+          </button>
+        </p>
+      </div>
+    </div>
+  );
 }
