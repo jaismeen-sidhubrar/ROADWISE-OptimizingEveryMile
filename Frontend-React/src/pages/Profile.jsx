@@ -31,6 +31,8 @@ export default function Profile() {
     const [saving, setSaving] = useState(false);
     const [apiError, setApiError] = useState("");
 
+    const [showDeleteModal, setShowDeleteModal] = useState(false);
+
     // Fetch actual profile data from backend
     useEffect(() => {
         let active = true;
@@ -412,6 +414,7 @@ export default function Profile() {
                                 <button
                                     type="button"
                                     className="danger-link"
+                                    onClick={() => setShowDeleteModal(true)}
                                 >
                                     Delete Account
                                 </button>
@@ -458,6 +461,13 @@ export default function Profile() {
                         <ChangePassword onSubmit={handlePasswordChange} />
                     </section>
                 </section>
+                {showDeleteModal && (
+                    <DeleteAccountModal
+                        onClose={() => setShowDeleteModal(false)}
+                        onConfirm={handleDeleteAccount}
+                        loading={deleteLoading}
+                    />
+                )}
             </div>
         </main>
     );
