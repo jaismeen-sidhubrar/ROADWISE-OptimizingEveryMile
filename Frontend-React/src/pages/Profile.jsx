@@ -16,6 +16,9 @@ export default function Profile() {
     const [errors, setErrors] = useState({});
     const [isEditing, setIsEditing] = useState(false);
 
+    const [imageFile, setImageFile] = useState(null);
+    const [preview, setPreview] = useState(user.profilePic);
+
     const initials = user.name
         .split(" ")
         .map((word) => word[0])
@@ -36,6 +39,22 @@ export default function Profile() {
             [name]: "",
         }));
     };
+
+    const handleImageChange = (e) => {
+    const file = e.target.files[0];
+
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) return;
+
+    if (file.size > 5 * 1024 * 1024) {
+        alert("Image size must be less than 5 MB");
+        return;
+    }
+
+    setImageFile(file);
+    setPreview(URL.createObjectURL(file));
+};
 
     const handleSave = (e) => {
         e.preventDefault();
@@ -62,6 +81,7 @@ export default function Profile() {
         setIsEditing(false);
     };
 
+    
     return (
         <main className="profile-page">
             <div className="container">
@@ -96,12 +116,10 @@ export default function Profile() {
                     <aside className="profile-card avatar-card">
                         <div className="avatar-frame">
                             <div className="avatar-preview">
-                                {user.profilePic ? (
-                                    <img src={user.profilePic} alt="Profile" />
+                                {preview ? (
+                                    <img src={preview} alt="Profile preview" />
                                 ) : (
-                                    <span className="avatar-initials">
-                                        {initials}
-                                    </span>
+                                    <span className="avatar-initials">{initials}</span>
                                 )}
                             </div>
 
@@ -118,13 +136,34 @@ export default function Profile() {
                         <p className="avatar-username">{user.username}</p>
 
                         <div className="avatar-actions">
-                            <button type="button" className="btn-primary">
+
+                            <input
+                                type="file"
+                                accept="image/*"
+                                id="profile-image"
+                                hidden
+                                onChange={handleImageChange}
+                            />
+
+                            <button
+                                type="button"
+                                className="btn-primary"
+                                onClick={() => document.getElementById("profile-image").click()}
+                            >
                                 Change Photo
                             </button>
 
-                            <button type="button" className="btn-secondary">
+                            <button
+                                type="button"
+                                className="btn-secondary"
+                                onClick={() => {
+                                    setPreview("");
+                                    setImageFile(null);
+                                }}
+                            >
                                 Remove Photo
                             </button>
+
                         </div>
 
                         <p className="avatar-hint">
