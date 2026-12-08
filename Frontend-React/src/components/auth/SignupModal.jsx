@@ -1,79 +1,103 @@
-
+import { validateSignup } from "../../utils/validation";
 import { useState } from "react";
 
 export default function SignupModal({ onClose, onSwitch }) {
-  const [form, setForm] = useState({
-    name: "",
-    email: "",
-    password: "",
-    confirmPassword: "",
-  });
+    const [form, setForm] = useState({
+        name: "",
+        email: "",
+        password: "",
+        confirmPassword: "",
+    });
+    const [errors, setErrors] = useState({});
 
-  const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
-  };
+    const handleChange = (e) => {
+        setForm({ ...form, [e.target.name]: e.target.value });
+    };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    // API integration is added in Commit 18.
-  };
+    const handleSubmit = (e) => {
+        e.preventDefault();
 
-  return (
-    <div className="auth-overlay">
-      <div className="auth-modal">
-        <button className="auth-close" onClick={onClose}>×</button>
+        const validationErrors = validateSignup(form);
 
-        <h2>Create Account</h2>
-        <p>Join RoadWise today</p>
+        if (Object.keys(validationErrors).length > 0) {
+            setErrors(validationErrors);
+            return;
+        }
 
-        <form onSubmit={handleSubmit}>
-          <label>Full Name</label>
-          <input
-            name="name"
-            value={form.name}
-            onChange={handleChange}
-            placeholder="Enter your name"
-            required
-          />
+        setErrors({});
+        // Continue to signup API integration.
+    };
 
-          <label>Email</label>
-          <input
-            type="email"
-            name="email"
-            value={form.email}
-            onChange={handleChange}
-            placeholder="Enter your email"
-            required
-          />
+    return (
+        <div className="auth-overlay">
+            <div className="auth-modal">
+                <button className="auth-close" onClick={onClose}>×</button>
 
-          <label>Password</label>
-          <input
-            type="password"
-            name="password"
-            value={form.password}
-            onChange={handleChange}
-            placeholder="Create a password"
-            required
-          />
+                <h2>Create Account</h2>
+                <p>Join RoadWise today</p>
 
-          <label>Confirm Password</label>
-          <input
-            type="password"
-            name="confirmPassword"
-            value={form.confirmPassword}
-            onChange={handleChange}
-            placeholder="Confirm password"
-            required
-          />
 
-          <button type="submit">Create Account</button>
-        </form>
+                <form onSubmit={handleSubmit}>
+                    <label>Full Name</label>
+                    <input
+                        name="name"
+                        value={form.name}
+                        onChange={handleChange}
+                        placeholder="Enter your name"
+                        required
+                    />
+                    {errors.name && (
+                        <p className="form-error">{errors.name}</p>
+                    )}
 
-        <p>
-          Already have an account?{" "}
-          <button onClick={onSwitch}>Login</button>
-        </p>
-      </div>
-    </div>
-  );
+                    <label>Email</label>
+                    <input
+                        type="email"
+                        name="email"
+                        value={form.email}
+                        onChange={handleChange}
+                        placeholder="Enter your email"
+                        required
+                    />
+                    {errors.email && (
+                        <p className="form-error">{errors.email}</p>
+                    )}
+
+                    <label>Password</label>
+                    <input
+                        type="password"
+                        name="password"
+                        value={form.password}
+                        onChange={handleChange}
+                        placeholder="Create a password"
+                        required
+                    />
+                    {errors.password && (
+                        <p className="form-error">{errors.password}</p>
+                    )}
+
+                    <label>Confirm Password</label>
+                    <input
+                        type="password"
+                        name="confirmPassword"
+                        value={form.confirmPassword}
+                        onChange={handleChange}
+                        placeholder="Confirm password"
+                        required
+                    />
+                    {errors.confirmPassword && (
+                        <p className="form-error">{errors.confirmPassword}</p>
+                    )}
+
+                    <button type="submit">Create Account</button>
+                </form>
+
+
+                <p>
+                    Already have an account?{" "}
+                    <button onClick={onSwitch}>Login</button>
+                </p>
+            </div>
+        </div>
+    );
 }
