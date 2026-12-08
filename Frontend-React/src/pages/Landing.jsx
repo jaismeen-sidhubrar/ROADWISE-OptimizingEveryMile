@@ -1,37 +1,64 @@
+
 import { useState } from "react";
+
 import LandingNavbar from "../components/LandingNavbar";
+
 import Hero from "../components/landing/Hero";
 import About from "../components/landing/About";
 import Partners from "../components/landing/Partners";
 import Testimonials from "../components/landing/Testimonials";
 import HowItWorks from "../components/landing/HowItWorks";
+import FinalCTA from "../components/landing/FinalCTA";
 import Footer from "../components/landing/Footer";
+
+import LoginModal from "../components/auth/LoginModal";
+import SignupModal from "../components/auth/SignupModal";
 
 export default function Landing() {
   const [authMode, setAuthMode] = useState(null);
 
+  const openLogin = () => setAuthMode("login");
+  const openSignup = () => setAuthMode("signup");
+  const closeAuth = () => setAuthMode(null);
+
   return (
     <>
       <LandingNavbar
-        onSignIn={() => setAuthMode("login")}
-        onSignUp={() => setAuthMode("signup")}
+        onSignIn={openLogin}
+        onSignUp={openSignup}
       />
 
       <main>
-        <Hero onGetStarted={() => setAuthMode("signup")} />
+        <Hero onGetStarted={openSignup} />
+
         <About />
+
         <Partners />
-        <HowItWorks />
+
         <Testimonials />
+
+        <HowItWorks />
+
+        <FinalCTA onGetStarted={openSignup} />
       </main>
 
-      <Footer />
+      <Footer
+        onSignIn={openLogin}
+        onSignUp={openSignup}
+      />
 
-      {authMode && (
-        <div className="auth-placeholder">
-          <button onClick={() => setAuthMode(null)}>Close</button>
-          <p>{authMode === "login" ? "Login" : "Signup"} will appear here.</p>
-        </div>
+      {authMode === "login" && (
+        <LoginModal
+          onClose={closeAuth}
+          onSwitch={openSignup}
+        />
+      )}
+
+      {authMode === "signup" && (
+        <SignupModal
+          onClose={closeAuth}
+          onSwitch={openLogin}
+        />
       )}
     </>
   );

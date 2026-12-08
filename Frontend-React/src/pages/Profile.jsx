@@ -1,14 +1,19 @@
-
 import { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import {
     updateMyProfile,
     geocodeAddress,
+    deleteMyAccount,
 } from "../services/profileService";
 import "../styles/profile.css";
+import { useNavigate } from "react-router-dom";
+import ChangePassword from "../components/profile/ChangePassword";
+import DeleteAccountModal from "../components/profile/DeleteAccountModal";
+
 
 export default function Profile() {
-    const { refreshUser, updateUser } = useAuth();
+    const { refreshUser, updateUser, logout } = useAuth();
+    const navigate = useNavigate();
 
     const [user, setUser] = useState(null);
 
@@ -32,6 +37,8 @@ export default function Profile() {
     const [apiError, setApiError] = useState("");
 
     const [showDeleteModal, setShowDeleteModal] = useState(false);
+    const [deleteLoading, setDeleteLoading] = useState(false);
+    const [selectedImage, setSelectedImage] = useState("");
 
     // Fetch actual profile data from backend
     useEffect(() => {
@@ -88,7 +95,6 @@ export default function Profile() {
         }));
     };
 
-    // Local image preview
     const handleImageChange = (e) => {
         const file = e.target.files[0];
 
@@ -104,9 +110,20 @@ export default function Profile() {
             return;
         }
 
-        setApiError("");
-        setRemovePhoto(false);
-        setPreview(URL.createObjectURL(file));
+        const reader = new FileReader();
+
+        reader.onloadend = () => {
+            setSelectedImage(reader.result);
+            setPreview(reader.result);
+            setRemovePhoto(false);
+            setApiError("");
+        };
+
+        reader.onerror = () => {
+            setApiError("Unable to read the selected image.");
+        };
+
+        reader.readAsDataURL(file);
     };
 
     // Save updated profile to backend
@@ -147,10 +164,16 @@ export default function Profile() {
                 ...coordinates,
             };
 
+            if (selectedImage) {
+                profileData.profilePic = selectedImage;
+            }
+
             // Clear existing profile picture if requested
             if (removePhoto) {
                 profileData.profilePic = "";
             }
+
+            setSelectedImage("");
 
             const updatedData = await updateMyProfile(profileData);
 
@@ -173,10 +196,42 @@ export default function Profile() {
 
             setRemovePhoto(false);
             setIsEditing(false);
+
+            setSelectedImage("");
         } catch (err) {
             setApiError(err.message);
         } finally {
             setSaving(false);
+        }
+    };
+
+    const handlePasswordChange = async (currentPassword, newPassword) => {
+        try {
+            const updatedUser = await updateMyProfile({
+                currentPassword,
+                newPassword,
+            });
+
+            setUser(updatedUser);
+            updateUser(updatedUser);
+
+        } catch (err) {
+            throw err;
+        }
+    };
+
+    const handleDeleteAccount = async (password) => {
+        try {
+            setDeleteLoading(true);
+
+            await deleteMyAccount(password);
+
+            logout();
+            navigate("/");
+        } catch (err) {
+            setApiError(err.message);
+        } finally {
+            setDeleteLoading(false);
         }
     };
 
@@ -413,7 +468,7 @@ export default function Profile() {
                             <div className="profile-form-actions">
                                 <button
                                     type="button"
-                                    className="danger-link"
+                                    className="btn-delete-account"
                                     onClick={() => setShowDeleteModal(true)}
                                 >
                                     Delete Account
@@ -461,13 +516,6 @@ export default function Profile() {
                         <ChangePassword onSubmit={handlePasswordChange} />
                     </section>
                 </section>
-                {showDeleteModal && (
-                    <DeleteAccountModal
-                        onClose={() => setShowDeleteModal(false)}
-                        onConfirm={handleDeleteAccount}
-                        loading={deleteLoading}
-                    />
-                )}
             </div>
         </main>
     );
