@@ -1,175 +1,281 @@
 
+import { useState } from "react";
 import "../styles/profile.css";
 
 export default function Profile() {
-  const user = {
-    name: "Your Name",
-    email: "your@email.com",
-    phone: "",
-    homeAddress: "",
-    profilePic: "",
-    username: "@yourusername",
-  };
+    const [user, setUser] = useState({
+        name: "Your Name",
+        email: "your@email.com",
+        phone: "",
+        homeAddress: "",
+        profilePic: "",
+        username: "@yourusername",
+    });
 
-  const initials = user.name
-    .split(" ")
-    .map((word) => word[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
+    const [form, setForm] = useState({ ...user });
+    const [errors, setErrors] = useState({});
+    const [isEditing, setIsEditing] = useState(false);
 
-  return (
-    <main className="profile-page">
-      <div className="container">
-        {/* Page Header */}
-        <section className="profile-header">
-          <div className="section-top">
-            <div className="profile-crumb">
-              <a href="/dashboard">Dashboard</a>
-              <span>/</span>
-              <span>My Profile</span>
+    const initials = user.name
+        .split(" ")
+        .map((word) => word[0])
+        .join("")
+        .slice(0, 2)
+        .toUpperCase();
+
+    const handleChange = (e) => {
+        const { name, value } = e.target;
+
+        setForm((prev) => ({
+            ...prev,
+            [name]: value,
+        }));
+
+        setErrors((prev) => ({
+            ...prev,
+            [name]: "",
+        }));
+    };
+
+    const handleSave = (e) => {
+        e.preventDefault();
+
+        const newErrors = {};
+
+        if (!form.name.trim()) {
+            newErrors.name = "Name is required";
+        }
+
+        if (!/^\d{10}$/.test(form.phone)) {
+            newErrors.phone = "Enter a valid 10-digit phone number";
+        }
+
+        if (!form.homeAddress.trim()) {
+            newErrors.homeAddress = "Home address is required";
+        }
+
+        setErrors(newErrors);
+
+        if (Object.keys(newErrors).length > 0) return;
+
+        setUser(form);
+        setIsEditing(false);
+    };
+
+    return (
+        <main className="profile-page">
+            <div className="container">
+
+                {/* Page Header */}
+                <section className="profile-header">
+                    <div className="section-top">
+                        <div className="profile-crumb">
+                            <a href="/dashboard">Dashboard</a>
+                            <span>/</span>
+                            <span>My Profile</span>
+                        </div>
+                    </div>
+
+                    <div className="profile-title-row">
+                        <div>
+                            <h1>
+                                Edit <span>Profile</span>
+                            </h1>
+                            <p>
+                                Manage your personal information and keep your
+                                RoadWise account up to date.
+                            </p>
+                        </div>
+                    </div>
+                </section>
+
+                {/* Profile Layout */}
+                <section className="profile-layout">
+
+                    {/* Left: Avatar Card */}
+                    <aside className="profile-card avatar-card">
+                        <div className="avatar-frame">
+                            <div className="avatar-preview">
+                                {user.profilePic ? (
+                                    <img src={user.profilePic} alt="Profile" />
+                                ) : (
+                                    <span className="avatar-initials">
+                                        {initials}
+                                    </span>
+                                )}
+                            </div>
+
+                            <button
+                                type="button"
+                                className="avatar-edit-btn"
+                                aria-label="Edit profile picture"
+                            >
+                                ✎
+                            </button>
+                        </div>
+
+                        <h3>{user.name}</h3>
+                        <p className="avatar-username">{user.username}</p>
+
+                        <div className="avatar-actions">
+                            <button type="button" className="btn-primary">
+                                Change Photo
+                            </button>
+
+                            <button type="button" className="btn-secondary">
+                                Remove Photo
+                            </button>
+                        </div>
+
+                        <p className="avatar-hint">
+                            Upload a JPG, PNG or WEBP image. Maximum size: 5 MB.
+                        </p>
+
+                        <div className="avatar-meta">
+                            <div className="avatar-meta-row">
+                                <span>ACCOUNT</span>
+                                <span>Active</span>
+                            </div>
+
+                            <div className="avatar-meta-row">
+                                <span>EMAIL</span>
+                                <span>{user.email}</span>
+                            </div>
+                        </div>
+                    </aside>
+
+                    {/* Right: Profile Form */}
+                    <section className="profile-card">
+
+                        <form onSubmit={handleSave} noValidate>
+
+                            {/* Personal Information */}
+                            <div className="profile-form-section">
+                                <div className="form-section-head">
+                                    <h3>Personal Information</h3>
+                                    <span>YOUR DETAILS</span>
+                                </div>
+
+                                <div className="form-row">
+                                    <div className="form-group">
+                                        <label>Full Name</label>
+                                        <input
+                                            type="text"
+                                            name="name"
+                                            value={form.name}
+                                            onChange={handleChange}
+                                            placeholder="Enter your full name"
+                                            disabled={!isEditing}
+                                        />
+                                        {errors.name && (
+                                            <p className="field-error">
+                                                {errors.name}
+                                            </p>
+                                        )}
+                                    </div>
+
+                                    <div className="form-group">
+                                        <label>Email Address</label>
+                                        <input
+                                            type="email"
+                                            name="email"
+                                            value={form.email}
+                                            disabled
+                                        />
+                                        <p className="field-note">
+                                            Email address cannot be changed here.
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div className="form-row">
+                                    <div className="form-group">
+                                        <label>Phone Number</label>
+                                        <input
+                                            type="tel"
+                                            name="phone"
+                                            value={form.phone}
+                                            onChange={handleChange}
+                                            placeholder="Enter phone number"
+                                            disabled={!isEditing}
+                                        />
+                                        {errors.phone && (
+                                            <p className="field-error">
+                                                {errors.phone}
+                                            </p>
+                                        )}
+                                    </div>
+
+                                    <div className="form-group">
+                                        <label>Home Address</label>
+                                        <input
+                                            type="text"
+                                            name="homeAddress"
+                                            value={form.homeAddress}
+                                            onChange={handleChange}
+                                            placeholder="Enter your home address"
+                                            disabled={!isEditing}
+                                        />
+                                        {errors.homeAddress && (
+                                            <p className="field-error">
+                                                {errors.homeAddress}
+                                            </p>
+                                        )}
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Form Actions */}
+                            <div className="profile-form-actions">
+                                <button
+                                    type="button"
+                                    className="danger-link"
+                                >
+                                    Delete Account
+                                </button>
+
+                                <div className="profile-actions-right">
+
+                                    {isEditing && (
+                                        <button
+                                            type="button"
+                                            className="btn-secondary"
+                                            onClick={() => {
+                                                setForm(user);
+                                                setErrors({});
+                                                setIsEditing(false);
+                                            }}
+                                        >
+                                            Cancel
+                                        </button>
+                                    )}
+
+                                    {!isEditing && (
+                                        <button
+                                            type="button"
+                                            className="btn-secondary"
+                                            onClick={() => setIsEditing(true)}
+                                        >
+                                            Edit Profile
+                                        </button>
+                                    )}
+
+                                    {isEditing && (
+                                        <button
+                                            type="submit"
+                                            className="btn-primary"
+                                        >
+                                            Save Changes
+                                        </button>
+                                    )}
+
+                                </div>
+                            </div>
+
+                        </form>
+                    </section>
+                </section>
             </div>
-          </div>
-
-          <div className="profile-title-row">
-            <div>
-              <h1>
-                Edit <span>Profile</span>
-              </h1>
-              <p>
-                Manage your personal information and keep your
-                RoadWise account up to date.
-              </p>
-            </div>
-          </div>
-        </section>
-
-        {/* Profile Layout */}
-        <section className="profile-layout">
-
-          {/* Left: Avatar Card */}
-          <aside className="profile-card avatar-card">
-            <div className="avatar-frame">
-              <div className="avatar-preview">
-                {user.profilePic ? (
-                  <img src={user.profilePic} alt="Profile" />
-                ) : (
-                  <span className="avatar-initials">{initials}</span>
-                )}
-              </div>
-
-              <button
-                type="button"
-                className="avatar-edit-btn"
-                aria-label="Edit profile picture"
-              >
-                ✎
-              </button>
-            </div>
-
-            <h3>{user.name}</h3>
-            <p className="avatar-username">{user.username}</p>
-
-            <div className="avatar-actions">
-              <button type="button" className="btn-primary">
-                Change Photo
-              </button>
-
-              <button type="button" className="btn-secondary">
-                Remove Photo
-              </button>
-            </div>
-
-            <p className="avatar-hint">
-              Upload a JPG, PNG or WEBP image. Maximum size: 5 MB.
-            </p>
-
-            <div className="avatar-meta">
-              <div className="avatar-meta-row">
-                <span>ACCOUNT</span>
-                <span>Active</span>
-              </div>
-
-              <div className="avatar-meta-row">
-                <span>EMAIL</span>
-                <span>{user.email}</span>
-              </div>
-            </div>
-          </aside>
-
-          {/* Right: Profile Form */}
-          <section className="profile-card">
-
-            {/* Personal Information */}
-            <div className="profile-form-section">
-              <div className="form-section-head">
-                <h3>Personal Information</h3>
-                <span>YOUR DETAILS</span>
-              </div>
-
-              <div className="form-row">
-                <div className="form-group">
-                  <label>Full Name</label>
-                  <input
-                    type="text"
-                    defaultValue={user.name}
-                    placeholder="Enter your full name"
-                  />
-                </div>
-
-                <div className="form-group">
-                  <label>Email Address</label>
-                  <input
-                    type="email"
-                    defaultValue={user.email}
-                    disabled
-                  />
-                  <p className="field-note">
-                    Email address cannot be changed here.
-                  </p>
-                </div>
-              </div>
-
-              <div className="form-row">
-                <div className="form-group">
-                  <label>Phone Number</label>
-                  <input
-                    type="tel"
-                    defaultValue={user.phone}
-                    placeholder="Enter phone number"
-                  />
-                </div>
-
-                <div className="form-group">
-                  <label>Home Address</label>
-                  <input
-                    type="text"
-                    defaultValue={user.homeAddress}
-                    placeholder="Enter your home address"
-                  />
-                </div>
-              </div>
-            </div>
-
-            {/* Form Actions */}
-            <div className="profile-form-actions">
-              <button type="button" className="danger-link">
-                Delete Account
-              </button>
-
-              <div className="profile-actions-right">
-                <button type="reset" className="btn-secondary">
-                  Cancel
-                </button>
-
-                <button type="button" className="btn-primary">
-                  Save Changes
-                </button>
-              </div>
-            </div>
-          </section>
-        </section>
-      </div>
-    </main>
-  );
+        </main>
+    );
 }
