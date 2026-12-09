@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from "react";
-import { apiAll } from "../services/api";
+import { api, apiAll } from "../services/api";
 import "../styles/route-history.css";
 
 export default function RouteHistory() {
@@ -12,6 +12,11 @@ export default function RouteHistory() {
   const [algorithmFilter, setAlgorithmFilter] = useState("all");
   const [minDistance, setMinDistance] = useState("");
   const [maxDistance, setMaxDistance] = useState("");
+
+  const [editingRoute, setEditingRoute] = useState(null);
+  const [editedName, setEditedName] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [editError, setEditError] = useState("");
 
   useEffect(() => {
     fetchRoutes();
@@ -61,6 +66,54 @@ export default function RouteHistory() {
     setAlgorithmFilter("all");
     setMinDistance("");
     setMaxDistance("");
+  };
+
+  const openEditModal = (route) => {
+    setEditingRoute(route);
+    setEditedName(route.name || "");
+    setEditError("");
+  };
+
+  const closeEditModal = () => {
+    if (saving) return;
+
+    setEditingRoute(null);
+    setEditedName("");
+    setEditError("");
+  };
+
+  const handleEditRoute = async (e) => {
+    e.preventDefault();
+
+    if (!editedName.trim()) {
+      setEditError("Route name cannot be empty.");
+      return;
+    }
+
+    try {
+      setSaving(true);
+      setEditError("");
+
+      const updatedRoute = await api(`/routes/${editingRoute._id}`, {
+        method: "PUT",
+        body: {
+          name: editedName.trim(),
+        },
+      });
+
+      setRoutes((prevRoutes) =>
+        prevRoutes.map((route) =>
+          route._id === editingRoute._id ? updatedRoute : route
+        )
+      );
+
+      setEditingRoute(null);
+      setEditedName("");
+    } catch (err) {
+      setEditError(err.message || "Failed to update route.");
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -245,6 +298,14 @@ export default function RouteHistory() {
                     <strong>Algorithm:</strong>{" "}
                     {route.algorithm || "Not specified"}
                   </p>
+
+                  {/* EDIT BUTTON */}
+                  <button
+                    className="edit-route-btn"
+                    onClick={() => openEditModal(route)}
+                  >
+                    Edit Route Name
+                  </button>
                 </div>
               ))}
             </div>
@@ -257,6 +318,79 @@ export default function RouteHistory() {
             </p>
           )}
         </>
+      )}
+
+      {/* EDIT ROUTE MODAL */}
+      {editingRoute && (
+        <div
+          onClick={closeEditModal}
+          style={{
+            position: "fixed",
+            inset: 0,
+            background: "rgba(0, 0, 0, 0.5)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            zIndex: 9999,
+            padding: "20px",
+          }}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              background: "#fff",
+              padding: "30px",
+              width: "100%",
+              maxWidth: "430px",
+              borderRadius: "8px",
+            }}
+          >
+            <h2>Edit Route Name</h2>
+            <p>Give your saved journey a new name.</p>
+
+            <form onSubmit={handleEditRoute}>
+              <input
+                type="text"
+                value={editedName}
+                onChange={(e) => setEditedName(e.target.value)}
+                placeholder="Enter route name"
+                maxLength={100}
+                autoFocus
+                style={{
+                  width: "100%",
+                  padding: "12px",
+                  margin: "15px 0",
+                  boxSizing: "border-box",
+                }}
+              />
+
+              {editError && (
+                <p style={{ color: "#b42318" }}>{editError}</p>
+              )}
+
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "flex-end",
+                  gap: "12px",
+                  marginTop: "15px",
+                }}
+              >
+                <button
+                  type="button"
+                  onClick={closeEditModal}
+                  disabled={saving}
+                >
+                  Cancel
+                </button>
+
+                <button type="submit" disabled={saving}>
+                  {saving ? "Saving..." : "Save Changes"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
       )}
     </div>
   );
