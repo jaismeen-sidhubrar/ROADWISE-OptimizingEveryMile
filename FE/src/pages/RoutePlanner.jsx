@@ -273,9 +273,11 @@ if (stops.length < 2) {
       setMessage("Route options calculated successfully.");
       setMessageType("success");
     } catch (error) {
-      setMessage(error.message || "Something went wrong while finding the route.");
-      setMessageType("error");
-    } finally {
+    setMessage(error.message || "Unable to find one or more addresses.");
+    setMessageType("error");
+    setLoading(false);
+    return;
+} finally {
       setLoading(false);
     }
 
