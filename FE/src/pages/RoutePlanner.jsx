@@ -102,7 +102,7 @@ function buildJourney(route, mileage, fuelPrice, speed) {
 }
 
 async function geocodeAddress(address) {
-  const response = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(address)}`);
+  const response = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(address.trim())}`);
   if (!response.ok) throw new Error("Unable to contact the geocoding service.");
   const data = await response.json();
   if (!data?.length) throw new Error(`Location not found: ${address}`);
