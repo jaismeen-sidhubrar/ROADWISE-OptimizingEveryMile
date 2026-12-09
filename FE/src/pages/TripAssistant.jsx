@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from "react";
-import { apiAll } from "../services/api";
+import { api, apiAll } from "../services/api";
 import "../styles/route-chat.css";
 
 export default function TripAssistant() {
@@ -8,6 +8,9 @@ export default function TripAssistant() {
     const [selectedRoute, setSelectedRoute] = useState("");
     const [loadingRoutes, setLoadingRoutes] = useState(true);
     const [error, setError] = useState("");
+    const [messages, setMessages] = useState([]);
+    const [inputMessage, setInputMessage] = useState("");
+    const [sending, setSending] = useState(false);
 
     useEffect(() => {
         const fetchRoutes = async () => {
@@ -26,6 +29,50 @@ export default function TripAssistant() {
 
         fetchRoutes();
     }, []);
+
+    const handleSendMessage = async (messageText = inputMessage) => {
+        const message = messageText.trim();
+
+        if (!message || !selectedRoute || sending) return;
+
+        setMessages((prev) => [
+            ...prev,
+            { role: "user", text: message },
+        ]);
+
+        setInputMessage("");
+        setSending(true);
+        setError("");
+
+        try {
+            const data = await api("/chatbot/places", {
+                method: "POST",
+                body: {
+                    routeId: selectedRoute,
+                    message,
+                },
+            });
+
+            setMessages((prev) => [
+                ...prev,
+                {
+                    role: "assistant",
+                    text: data.reply || "I couldn't find any suggestions.",
+                    places: Array.isArray(data.places) ? data.places : [],
+                },
+            ]);
+        } catch (err) {
+            setMessages((prev) => [
+                ...prev,
+                {
+                    role: "error",
+                    text: err.message || "Something went wrong. Please try again.",
+                },
+            ]);
+        } finally {
+            setSending(false);
+        }
+    };
 
     return (
         <div className="chat-shell">
@@ -59,9 +106,7 @@ export default function TripAssistant() {
             <div className="chat-messages">
                 {loadingRoutes && (
                     <div className="chat-msg">
-                        <div className="chat-bubble">
-                            Loading your saved routes...
-                        </div>
+                        <div className="chat-bubble">Loading your saved routes...</div>
                     </div>
                 )}
 
@@ -74,30 +119,62 @@ export default function TripAssistant() {
                 {!loadingRoutes && !error && routes.length === 0 && (
                     <div className="chat-msg">
                         <div className="chat-bubble">
-                            You haven't saved any routes yet. Create and save
-                            a route first to use the Trip Assistant.
+                            You haven't saved any routes yet. Create and save a route first.
                         </div>
                     </div>
                 )}
 
-                {!loadingRoutes && !error && routes.length > 0 && !selectedRoute && (
+                {!loadingRoutes && !error && routes.length > 0 && messages.length === 0 && (
                     <div className="chat-msg">
                         <div className="chat-bubble">
-                            Hey! I'm your RoadWise Trip Assistant.
-                            Select one of your saved routes above, and I'll
-                            help you discover interesting places along the way.
+                            Hey! I'm your RoadWise Trip Assistant. Select a route and ask me
+                            about interesting places along the way!
                         </div>
                     </div>
                 )}
 
-                {selectedRoute && (
+                {messages.map((msg, index) => (
+                    <div
+                        key={index}
+                        className={`chat-msg ${msg.role === "user" ? "user" : msg.role === "error" ? "error" : ""}`}
+                    >
+                        <div className="chat-bubble">{msg.text}</div>
+                    </div>
+                ))}
+
+                {sending && (
                     <div className="chat-msg">
-                        <div className="chat-bubble">
-                            Great! Your route is selected. You can now ask me
-                            about places worth visiting along the way.
+                        <div className="chat-bubble typing">
+                            <span></span>
+                            <span></span>
+                            <span></span>
                         </div>
                     </div>
                 )}
+            </div>
+
+            <div className="chat-input">
+                <input
+                    type="text"
+                    placeholder={
+                        selectedRoute
+                            ? "Ask about places along your route..."
+                            : "Select a route first..."
+                    }
+                    value={inputMessage}
+                    onChange={(e) => setInputMessage(e.target.value)}
+                    onKeyDown={(e) => {
+                        if (e.key === "Enter") handleSendMessage();
+                    }}
+                    disabled={!selectedRoute || sending}
+                />
+
+                <button
+                    onClick={() => handleSendMessage()}
+                    disabled={!selectedRoute || sending || !inputMessage.trim()}
+                >
+                    {sending ? "Sending..." : "Send"}
+                </button>
             </div>
         </div>
     );
