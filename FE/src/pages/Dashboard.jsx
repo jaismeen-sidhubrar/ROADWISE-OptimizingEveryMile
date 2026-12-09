@@ -206,8 +206,7 @@ export default function Dashboard() {
                                         <div className="dashboard-route-info">
                                             <h3>
                                                 {route.name ||
-                                                    `${route.origin?.name || "Origin"} to ${
-                                                        route.destination?.name || "Destination"
+                                                    `${route.origin?.name || "Origin"} to ${route.destination?.name || "Destination"
                                                     }`}
                                             </h3>
 
@@ -330,6 +329,13 @@ export default function Dashboard() {
                             <span aria-hidden="true">✧</span>
                             <strong>Trip assistant</strong>
                             <small>Discover places along your route</small>
+                            <span className="dashboard-shortcut-arrow">↗</span>
+                        </Link>
+
+                        <Link to="/find-home" className="dashboard-shortcut">
+                            <span aria-hidden="true">⌂</span>
+                            <strong>Find Home</strong>
+                            <small>Discover your ideal place to live</small>
                             <span className="dashboard-shortcut-arrow">↗</span>
                         </Link>
                     </div>
