@@ -145,7 +145,7 @@ export default function FindHome() {
             return;
         }
 
-        if (!homeUser?.homeLat || !homeUser?.homeLng) {
+        if (homeUser?.homeLat==null || homeUser?.homeLng==null) {
             showStatus("Please save your home address first.", "warn");
             return;
         }
