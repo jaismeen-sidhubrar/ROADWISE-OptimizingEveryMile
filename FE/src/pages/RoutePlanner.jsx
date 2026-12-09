@@ -14,23 +14,32 @@ function distanceBetween(a, b) {
   return 6371 * 2 * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x));
 }
 
-function nearestNeighbour(locations) {
-  const remaining = [...locations];
-  const route = [remaining.shift()];
-  while (remaining.length) {
-    const current = route[route.length - 1];
-    let nearestIndex = 0;
-    let nearestDistance = distanceBetween(current, remaining[0]);
-    for (let i = 1; i < remaining.length; i++) {
-      const distance = distanceBetween(current, remaining[i]);
-      if (distance < nearestDistance) {
-        nearestDistance = distance;
-        nearestIndex = i;
-      }
+function nearestNeighbour(points) {
+    if (!Array.isArray(points) || points.length < 2) {
+        return [...(points || [])];
     }
-    route.push(remaining.splice(nearestIndex, 1)[0]);
-  }
-  return route;
+
+    const remaining = [...points.slice(1)];
+    const route = [points[0]];
+
+    while (remaining.length > 0) {
+        const current = route[route.length - 1];
+        let nearestIndex = 0;
+        let nearestDistance = Infinity;
+
+        remaining.forEach((point, index) => {
+            const distance = distanceBetween(current, point);
+
+            if (distance < nearestDistance) {
+                nearestDistance = distance;
+                nearestIndex = index;
+            }
+        });
+
+        route.push(remaining.splice(nearestIndex, 1)[0]);
+    }
+
+    return route;
 }
 
 function routeDistance(route) {
