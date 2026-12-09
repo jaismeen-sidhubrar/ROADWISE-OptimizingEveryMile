@@ -1,233 +1,878 @@
 /* =====================================================
-   EDIT ROUTE BUTTON
+   ROADWISE — ROUTE HISTORY
+   Original CE1-inspired layout
 ===================================================== */
 
-.edit-route-btn {
-    margin-top: 25px;
-    margin-right: 12px;
-    padding: 12px 20px;
-
-    background: transparent;
-    color: var(--green-dark);
-
-    border: 1px solid var(--green-dark);
-
-    font-family: var(--body);
-    font-size: 11px;
-    font-weight: 600;
-
-    cursor: pointer;
-
-    transition:
-        background 0.25s ease,
-        color 0.25s ease;
+.route-history-page {
+    min-height: 100vh;
+    padding: 125px 7.5% 90px;
+    box-sizing: border-box;
+    background: #f3f3ed;
+    color: #191a17;
+    font-family: var(--body, "DM Sans", sans-serif);
 }
 
+.route-history-page * {
+    box-sizing: border-box;
+}
 
-.edit-route-btn:hover {
-    background: var(--green-dark);
-    color: white;
+.route-history-page button,
+.route-history-page input {
+    font-family: inherit;
 }
 
 /* =====================================================
-   DELETE ROUTE BUTTON
+   PAGE HEADER
 ===================================================== */
 
-.delete-route-btn {
-    margin-top: 25px;
-    padding: 12px 20px;
-
-    background: transparent;
-    color: #8b2e2e;
-
-    border: 1px solid #d9baba;
-
-    font-family: var(--body);
-    font-size: 11px;
-    font-weight: 600;
-
-    cursor: pointer;
-
-    transition:
-        background 0.25s ease,
-        color 0.25s ease,
-        border-color 0.25s ease;
+.rh-header {
+    margin-bottom: 95px;
 }
 
+.rh-header-top {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    height: 28px;
+}
+
+.rh-section-number {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: #777970;
+}
+
+.rh-header-line {
+    height: 1px;
+    flex: 1;
+    background: #d8d9d1;
+}
+
+.rh-header-caption {
+    font-size: 8px;
+    letter-spacing: 1.5px;
+    color: #999a91;
+}
+
+.rh-heading-row {
+    margin-top: 75px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 30px;
+}
+
+.rh-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: #777970;
+    margin-bottom: 14px;
+}
+
+.rh-eyebrow span {
+    height: 7px;
+    width: 7px;
+    border-radius: 50%;
+    background: #a8c957;
+}
+
+.rh-heading-row h1 {
+    font-family: var(--heading, "Manrope", sans-serif);
+    font-size: clamp(55px, 6vw, 76px);
+    line-height: 1;
+    letter-spacing: -5px;
+    font-weight: 800;
+    margin: 0;
+}
+
+.rh-heading-row h1 span {
+    color: #789832;
+}
+
+.rh-heading-row > p {
+    max-width: 350px;
+    margin: 0 0 8px;
+    color: #85867e;
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+/* =====================================================
+   TOOLBAR
+===================================================== */
+
+.rh-toolbar {
+    display: grid;
+    grid-template-columns: minmax(200px, 1fr) auto auto;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.rh-search {
+    height: 48px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 15px;
+    background: #fff;
+    border: 1px solid #d9dad1;
+}
+
+.rh-search > span {
+    color: #789832;
+    font-size: 23px;
+}
+
+.rh-search input {
+    width: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: #191a17;
+    font-size: 12px;
+}
+
+.rh-search input::placeholder {
+    color: #999a91;
+}
+
+.rh-distance-filters {
+    display: flex;
+    gap: 10px;
+}
+
+.rh-distance-filters input {
+    width: 145px;
+    height: 48px;
+    padding: 0 12px;
+    background: #fff;
+    border: 1px solid #d9dad1;
+    outline: none;
+    font-size: 11px;
+    color: #191a17;
+}
+
+.rh-distance-filters input:focus,
+.rh-search:focus-within {
+    border-color: #789832;
+}
+
+.rh-refresh-btn {
+    height: 48px;
+    padding: 0 20px;
+    background: #191a17;
+    border: 1px solid #191a17;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .25s;
+}
+
+.rh-refresh-btn:hover:not(:disabled) {
+    background: #789832;
+    border-color: #789832;
+}
+
+.rh-refresh-btn:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+/* =====================================================
+   RESULTS BAR
+===================================================== */
+
+.rh-results-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 18px 0;
+    margin-bottom: 22px;
+    border-bottom: 1px solid #d8d9d1;
+}
+
+.rh-results-bar p {
+    margin: 0;
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    font-weight: 600;
+    color: #85867e;
+}
+
+.rh-results-bar strong {
+    color: #789832;
+}
+
+.rh-clear-btn {
+    background: transparent;
+    border: none;
+    color: #789832;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.rh-clear-btn:hover {
+    color: #191a17;
+}
+
+/* =====================================================
+   ROUTE CARDS
+===================================================== */
+
+.rh-routes-list {
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+}
+
+.rh-route-card {
+    display: grid;
+    grid-template-columns: minmax(320px, 36%) minmax(0, 64%);
+    min-height: 510px;
+    background: #fff;
+    overflow: hidden;
+}
+
+/* LEFT BLACK PANEL */
+
+.rh-route-info {
+    background: #191a17;
+    color: #fff;
+    padding: 55px 50px 45px;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.rh-route-number {
+    color: #92938a;
+    font-size: 9px;
+    letter-spacing: 2px;
+    font-weight: 700;
+    margin-bottom: 35px;
+}
+
+.rh-route-info h2 {
+    font-family: var(--heading, "Manrope", sans-serif);
+    font-size: clamp(25px, 2.5vw, 38px);
+    line-height: 1.18;
+    letter-spacing: -1.3px;
+    font-weight: 800;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.rh-route-arrow {
+    color: #a8c957;
+    white-space: nowrap;
+}
+
+.rh-saved-date {
+    margin: 25px 0 30px;
+    color: #a2a39b;
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+.rh-info-divider {
+    width: 100%;
+    height: 1px;
+    background: #3b3c36;
+    margin: 0;
+}
+
+.rh-info-row {
+    min-height: 63px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+}
+
+.rh-info-row span {
+    color: #92938a;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+}
+
+.rh-info-row strong {
+    color: #a8c957;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+/* ACTION BUTTONS */
+
+.rh-route-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 35px;
+}
+
+.edit-route-btn,
+.delete-route-btn {
+    padding: 12px 16px;
+    background: transparent;
+    font-size: 10px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: .25s;
+}
+
+.edit-route-btn {
+    border: 1px solid #8fae43;
+    color: #b5d36c;
+}
+
+.edit-route-btn:hover {
+    background: #789832;
+    border-color: #789832;
+    color: white;
+}
+
+.delete-route-btn {
+    border: 1px solid #875454;
+    color: #d99b9b;
+}
 
 .delete-route-btn:hover {
     background: #8b2e2e;
-    color: white;
     border-color: #8b2e2e;
+    color: white;
 }
 
 /* =====================================================
-   DELETE ROUTE MODAL
+   MAP PANEL
+===================================================== */
+
+.rh-map-panel {
+    position: relative;
+    min-width: 0;
+    min-height: 510px;
+    background: #e5e8df;
+}
+
+.route-history-map {
+    width: 100%;
+    height: 100%;
+    min-height: 510px;
+    z-index: 1;
+}
+
+.route-history-map .leaflet-control-zoom {
+    border: none !important;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, .12);
+}
+
+.route-history-map .leaflet-control-zoom a {
+    color: #191a17 !important;
+}
+
+.route-history-map .leaflet-control-attribution {
+    font-size: 9px;
+}
+
+/* CUSTOM BLUE MAP MARKERS */
+
+.roadwise-map-marker {
+    background: transparent;
+    border: none;
+}
+
+.roadwise-marker-pin {
+    width: 30px;
+    height: 30px;
+    border: 3px solid white;
+    border-radius: 50% 50% 50% 0;
+    background: #378bc5;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transform: rotate(-45deg);
+    box-shadow: 0 3px 9px rgba(0, 0, 0, .25);
+}
+
+.roadwise-marker-pin::first-letter {
+    transform: rotate(45deg);
+}
+
+.rh-map-label {
+    position: absolute;
+    z-index: 500;
+    left: 25px;
+    bottom: 25px;
+    padding: 15px 20px;
+    background: #191a17;
+    color: #fff;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    pointer-events: none;
+}
+
+/* MAP FALLBACK */
+
+.route-map-unavailable {
+    min-height: 510px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 30px;
+    text-align: center;
+    background: #e9eae3;
+}
+
+.map-unavailable-icon {
+    font-size: 45px;
+    color: #789832;
+    margin-bottom: 15px;
+}
+
+.route-map-unavailable h3 {
+    font-size: 16px;
+    color: #191a17;
+}
+
+.route-map-unavailable p {
+    max-width: 260px;
+    color: #85867e;
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+/* =====================================================
+   LOADING / EMPTY / ERROR
+===================================================== */
+
+.rh-state,
+.rh-empty {
+    padding: 85px 20px;
+    text-align: center;
+    background: #fff;
+    border: 1px solid #dedfd7;
+}
+
+.rh-state p,
+.rh-empty p {
+    color: #85867e;
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+.rh-state h2,
+.rh-empty h2 {
+    font-family: var(--heading, "Manrope", sans-serif);
+    font-size: 25px;
+}
+
+.rh-empty > span {
+    font-size: 45px;
+    color: #789832;
+}
+
+.rh-empty .rh-eyebrow {
+    justify-content: center;
+    margin-top: 15px;
+}
+
+.rh-error button {
+    padding: 12px 22px;
+    background: #191a17;
+    color: #fff;
+    border: none;
+    cursor: pointer;
+}
+
+.rh-loader {
+    width: 35px;
+    height: 35px;
+    margin: auto;
+    border: 3px solid #e0e1d8;
+    border-top-color: #789832;
+    border-radius: 50%;
+    animation: rhSpin .8s linear infinite;
+}
+
+@keyframes rhSpin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* =====================================================
+   EDIT MODAL
+===================================================== */
+
+.edit-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    padding: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: rgba(20, 28, 24, .55);
+    backdrop-filter: blur(4px);
+}
+
+.edit-modal {
+    width: 100%;
+    max-width: 430px;
+    padding: 40px;
+    background: #fff;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, .18);
+    animation: rhModalAppear .25s ease;
+}
+
+.edit-modal-label {
+    color: #789832;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.edit-modal h2 {
+    margin: 18px 0 10px;
+    font-family: var(--heading, "Manrope", sans-serif);
+    font-size: 27px;
+}
+
+.edit-modal > p {
+    color: #85867e;
+    font-size: 12px;
+}
+
+.edit-modal form input {
+    width: 100%;
+    height: 46px;
+    margin: 18px 0 5px;
+    padding: 0 13px;
+    border: 1px solid #d9dad1;
+    outline: none;
+    font-size: 12px;
+}
+
+.edit-modal form input:focus {
+    border-color: #789832;
+}
+
+.edit-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 25px;
+}
+
+.edit-modal-actions button {
+    padding: 12px 18px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.edit-modal-back {
+    background: transparent;
+    border: 1px solid #d9dad1;
+    color: #555;
+}
+
+.edit-modal-save {
+    background: #191a17;
+    border: 1px solid #191a17;
+    color: #fff;
+}
+
+.edit-modal-save:hover:not(:disabled) {
+    background: #789832;
+    border-color: #789832;
+}
+
+.rh-modal-error {
+    color: #b42318;
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+/* =====================================================
+   DELETE MODAL
 ===================================================== */
 
 .delete-modal-overlay {
     position: fixed;
     inset: 0;
-
-    background: rgba(20, 28, 24, 0.45);
-
+    background: rgba(20, 28, 24, .55);
     display: flex;
     align-items: center;
     justify-content: center;
-
     z-index: 9999;
-
     padding: 20px;
-
     backdrop-filter: blur(4px);
 }
-
 
 .delete-modal {
     width: 100%;
     max-width: 430px;
-
-    background: #ffffff;
-
+    background: #fff;
     padding: 40px;
-
-    box-shadow:
-        0 30px 80px rgba(0, 0, 0, 0.18);
-
-    animation:
-        deleteModalAppear
-        0.25s ease;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, .18);
+    animation: rhModalAppear .25s ease;
 }
-
 
 .delete-modal-icon {
     width: 46px;
     height: 46px;
-
     display: flex;
     align-items: center;
     justify-content: center;
-
     border: 1px solid #d9baba;
-
     color: #8b2e2e;
-
-    font-family: Arial, sans-serif;
     font-size: 28px;
-
     margin-bottom: 25px;
 }
 
-
 .delete-modal-label {
     display: block;
-
     font-size: 10px;
     font-weight: 700;
-
     letter-spacing: 2px;
-
     color: #8b2e2e;
-
     margin-bottom: 10px;
 }
 
-
 .delete-modal-content h3 {
     margin: 0;
-
-    font-family: var(--heading);
-
+    font-family: var(--heading, "Manrope", sans-serif);
     font-size: 28px;
     font-weight: 700;
-
     color: #202936;
 }
 
-
 .delete-modal-content p {
     margin: 14px 0 0;
-
     color: #777870;
-
     font-size: 12px;
-
     line-height: 1.7;
 }
 
-
 .delete-modal-actions {
     display: flex;
-
     justify-content: flex-end;
-
     gap: 12px;
-
     margin-top: 32px;
 }
 
-
 .delete-modal-actions button {
     padding: 12px 20px;
-
-    font-family: var(--body);
-
     font-size: 11px;
     font-weight: 600;
-
     cursor: pointer;
-
-    transition:
-        0.25s ease;
+    transition: .25s;
 }
-
 
 .delete-modal-back {
     background: transparent;
-
-    border: 1px solid var(--border);
-
+    border: 1px solid #d9dad1;
     color: #555;
 }
-
 
 .delete-modal-back:hover {
     background: #f5f5f2;
 }
 
-
 .delete-modal-confirm {
     background: #8b2e2e;
-
     border: 1px solid #8b2e2e;
-
-    color: white;
+    color: #fff;
 }
 
-
-.delete-modal-confirm:hover {
+.delete-modal-confirm:hover:not(:disabled) {
     background: #6f2424;
-
     border-color: #6f2424;
 }
 
+button:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+}
 
-@keyframes deleteModalAppear {
-
+@keyframes rhModalAppear {
     from {
         opacity: 0;
-
-        transform:
-            translateY(12px)
-            scale(0.98);
+        transform: translateY(12px) scale(.98);
     }
 
     to {
         opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
 
-        transform:
-            translateY(0)
-            scale(1);
+/* =====================================================
+   RESPONSIVE DESIGN
+===================================================== */
+
+@media (max-width: 1100px) {
+    .route-history-page {
+        padding-left: 5%;
+        padding-right: 5%;
     }
 
+    .rh-toolbar {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .rh-search {
+        grid-column: 1 / -1;
+    }
+
+    .rh-route-info {
+        padding: 40px 30px;
+    }
+}
+
+@media (max-width: 768px) {
+    .route-history-page {
+        padding: 110px 22px 60px;
+    }
+
+    .rh-header {
+        margin-bottom: 50px;
+    }
+
+    .rh-heading-row {
+        margin-top: 50px;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 18px;
+    }
+
+    .rh-heading-row h1 {
+        font-size: 53px;
+        letter-spacing: -3px;
+    }
+
+    .rh-toolbar {
+        grid-template-columns: 1fr;
+    }
+
+    .rh-search {
+        grid-column: auto;
+    }
+
+    .rh-distance-filters input {
+        width: 50%;
+    }
+
+    .rh-refresh-btn {
+        width: 100%;
+    }
+
+    .rh-route-card {
+        grid-template-columns: 1fr;
+    }
+
+    .rh-route-info {
+        padding: 35px 28px;
+    }
+
+    .rh-map-panel {
+        min-height: 380px;
+    }
+
+    .route-history-map,
+    .route-map-unavailable {
+        min-height: 380px;
+    }
+
+    .rh-routes-list {
+        gap: 25px;
+    }
+}
+
+@media (max-width: 480px) {
+    .route-history-page {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+
+    .rh-heading-row h1 {
+        font-size: 44px;
+        letter-spacing: -2px;
+    }
+
+    .rh-header-caption {
+        font-size: 7px;
+    }
+
+    .rh-results-bar {
+        align-items: flex-start;
+    }
+
+    .rh-results-bar p {
+        font-size: 8px;
+    }
+
+    .rh-route-info {
+        padding: 30px 20px;
+    }
+
+    .rh-route-info h2 {
+        font-size: 27px;
+    }
+
+    .rh-info-row {
+        min-height: 58px;
+    }
+
+    .rh-info-row span {
+        font-size: 7px;
+    }
+
+    .rh-info-row strong {
+        font-size: 10px;
+    }
+
+    .rh-route-actions {
+        flex-direction: column;
+    }
+
+    .rh-route-actions button {
+        width: 100%;
+    }
+
+    .rh-map-panel,
+    .route-history-map,
+    .route-map-unavailable {
+        min-height: 320px;
+    }
+
+    .rh-map-label {
+        left: 12px;
+        bottom: 12px;
+        font-size: 7px;
+    }
+
+    .edit-modal,
+    .delete-modal {
+        padding: 28px 22px;
+    }
 }
