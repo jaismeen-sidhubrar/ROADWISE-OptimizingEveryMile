@@ -357,6 +357,18 @@ async function findRoute() {
             options[0].journey.totalDistance - options[1].journey.totalDistance
         );
 
+        if (!Number.isFinite(Number(fuelPrice)) || Number(fuelPrice) <= 0) {
+    setMessage("Please enter a valid fuel price.");
+    setMessageType("error");
+    return;
+}
+
+if (!Number.isFinite(Number(selectedMileage)) || Number(selectedMileage) <= 0) {
+    setMessage("Please select a vehicle with valid mileage.");
+    setMessageType("error");
+    return;
+}
+
         const best = diff < 0.001
             ? (options[0].journey.totalFuel <= options[1].journey.totalFuel ? 0 : 1)
             : (options[0].journey.totalDistance < options[1].journey.totalDistance ? 0 : 1);
