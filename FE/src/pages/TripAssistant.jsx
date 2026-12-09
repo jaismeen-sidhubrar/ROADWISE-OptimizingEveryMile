@@ -138,10 +138,10 @@ export default function TripAssistant() {
                     <div
                         key={index}
                         className={`chat-msg ${msg.role === "user"
-                                ? "user"
-                                : msg.role === "error"
-                                    ? "error"
-                                    : ""
+                            ? "user"
+                            : msg.role === "error"
+                                ? "error"
+                                : ""
                             }`}
                     >
                         <div className="chat-bubble">{msg.text}</div>
@@ -220,6 +220,47 @@ export default function TripAssistant() {
                     </div>
                 )}
             </div>
+
+
+            {selectedRoute && (
+                <div className="chat-chips">
+                    <button
+                        onClick={() => handleSendMessage("Suggest 5 temples along my route")}
+                        disabled={sending}
+                    >
+                        🛕 Temples
+                    </button>
+
+                    <button
+                        onClick={() => handleSendMessage("Suggest 5 historical places along my route")}
+                        disabled={sending}
+                    >
+                        🏰 Historical places
+                    </button>
+
+                    <button
+                        onClick={() => handleSendMessage("Suggest 5 nature places along my route")}
+                        disabled={sending}
+                    >
+                        🌳 Nature spots
+                    </button>
+
+                    <button
+                        onClick={() => handleSendMessage("Suggest 5 museums along my route")}
+                        disabled={sending}
+                    >
+                        🏛️ Museums
+                    </button>
+
+                    <button
+                        onClick={() => handleSendMessage("Suggest 3 lakes along my route")}
+                        disabled={sending}
+                    >
+                        🌊 Lakes
+                    </button>
+                </div>
+            )}
+
 
             <div className="chat-input">
                 <input
