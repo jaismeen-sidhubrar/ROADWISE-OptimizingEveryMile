@@ -539,3 +539,21 @@
     font-size: 11px;
     color: #1f4d2b;
 }
+
+
+@media (max-width: 768px) {
+    .route-options-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .route-map {
+        width: 100%;
+        min-height: 300px;
+    }
+}
+
+@media (max-width: 480px) {
+    .route-planner-container {
+        padding: 12px;
+    }
+}
