@@ -184,6 +184,28 @@ export default function MyVehicles() {
         }
     };
 
+    const totalDistance = vehicles.reduce(
+        (sum, vehicle) => sum + Number(vehicle.totalDistance || 0),
+        0
+    );
+
+    const totalFuel = vehicles.reduce(
+        (sum, vehicle) => sum + Number(vehicle.totalFuel || 0),
+        0
+    );
+
+    const totalCost = vehicles.reduce(
+        (sum, vehicle) => sum + Number(vehicle.totalCost || 0),
+        0
+    );
+
+    const averageMileage = vehicles.length
+        ? vehicles.reduce(
+            (sum, vehicle) => sum + Number(vehicle.mileage || 0),
+            0
+        ) / vehicles.length
+        : 0;
+
     return (
         <div className="my-vehicles-page">
             <div className="vehicle-section-heading">
@@ -208,6 +230,42 @@ export default function MyVehicles() {
                     + Add Vehicle
                 </button>
             </div>
+
+            {!loading && !error && vehicles.length > 0 && (
+                <div
+                    style={{
+                        display: "grid",
+                        gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
+                        gap: "16px",
+                        margin: "24px 0",
+                    }}
+                >
+                    <div className="vehicle-card">
+                        <p className="vehicle-card-label">Total Vehicles</p>
+                        <h2>{vehicles.length}</h2>
+                    </div>
+
+                    <div className="vehicle-card">
+                        <p className="vehicle-card-label">Total Distance</p>
+                        <h2>{totalDistance.toLocaleString("en-IN")} km</h2>
+                    </div>
+
+                    <div className="vehicle-card">
+                        <p className="vehicle-card-label">Total Fuel Consumed</p>
+                        <h2>{totalFuel.toLocaleString("en-IN")} L</h2>
+                    </div>
+
+                    <div className="vehicle-card">
+                        <p className="vehicle-card-label">Total Fuel Cost</p>
+                        <h2>₹{totalCost.toLocaleString("en-IN")}</h2>
+                    </div>
+
+                    <div className="vehicle-card">
+                        <p className="vehicle-card-label">Average Mileage</p>
+                        <h2>{averageMileage.toFixed(2)} km/L</h2>
+                    </div>
+                </div>
+            )}
 
             {loading && (
                 <div className="vehicle-empty-state">
