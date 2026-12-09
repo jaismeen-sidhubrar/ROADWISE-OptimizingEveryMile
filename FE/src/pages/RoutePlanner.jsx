@@ -440,32 +440,7 @@ function RouteOptionCard({ card, onSave, saving }) {
 
       <div className="route-option-map" ref={mapRef} />
 
-      {isRecommended && (
-        <div className="route-petrol-pumps">
-          <div className="route-petrol-pumps-title">Petrol pumps along this route</div>
-          <div className="route-petrol-pump-list">
-            <p className={pumpMessage.loading ? "route-pumps-loading" : "route-pumps-message"}>
-              {pumpMessage.text}
-            </p>
-            {pumps.map((pump, index) => {
-              const addressParts = [
-                pump.tags["addr:street"],
-                pump.tags["addr:place"],
-                pump.tags["addr:city"],
-              ].filter(Boolean);
-              return (
-                <div className="route-petrol-pump-item" key={pump.id}>
-                  <span className="route-petrol-pump-number">⛽ {index + 1}</span>
-                  <div className="route-petrol-pump-details">
-                    <strong>{pump.name}</strong>
-                    {addressParts.length > 0 && <small>{addressParts.join(", ")}</small>}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
+      {isRecommended}
 
       <button
         className="route-save-btn"
