@@ -124,11 +124,47 @@ function buildJourney(route, mileage, fuelPrice, speed) {
 }
 
 async function geocodeAddress(address) {
-  const response = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(address.trim())}`);
-  if (!response.ok) throw new Error("Unable to contact the geocoding service.");
-  const data = await response.json();
-  if (!data?.length) throw new Error(`Location not found: ${address}`);
-  return { address, latitude: Number(data[0].lat), longitude: Number(data[0].lon) };
+    const controller = new AbortController();
+
+    const timeoutId = setTimeout(() => {
+        controller.abort();
+    }, 10000);
+
+    try {
+        const response = await fetch(
+            `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=${encodeURIComponent(address.trim())}`,
+            {
+                signal: controller.signal,
+                headers: {
+                    Accept: "application/json",
+                },
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error("Unable to contact the geocoding service.");
+        }
+
+        const data = await response.json();
+
+        if (!data?.length) {
+            throw new Error(`Location not found: ${address}`);
+        }
+
+        return {
+            address,
+            latitude: Number(data[0].lat),
+            longitude: Number(data[0].lon),
+        };
+    } catch (error) {
+        if (error.name === "AbortError") {
+            throw new Error("Address search timed out. Please try again.");
+        }
+
+        throw error;
+    } finally {
+        clearTimeout(timeoutId);
+    }
 }
 
 function formatTime(hours) {
