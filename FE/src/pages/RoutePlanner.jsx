@@ -218,7 +218,19 @@ export default function RoutePlanner() {
 
   async function findRoute() {
     setMessage("");
-    const stops = addresses.map((address) => address.trim()).filter(Boolean);
+    const stops = addresses.map((address) => address.trim());
+
+if (stops.some((address) => !address)) {
+    setMessage("Please fill in every stop address before finding a route.");
+    setMessageType("error");
+    return;
+}
+
+if (stops.length < 2) {
+    setMessage("Please enter at least two stop addresses.");
+    setMessageType("error");
+    return;
+}
     const price = Number(fuelPrice);
     const speed = Number(averageSpeed);
     if (stops.length < 2) {
