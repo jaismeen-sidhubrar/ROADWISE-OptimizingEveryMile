@@ -57,23 +57,36 @@ function reverseSegment(route, start, end) {
 }
 
 function twoOpt(route) {
-  let best = [...route];
-  let improved = true;
-  while (improved) {
-    improved = false;
-    const currentDistance = routeDistance(best);
-    for (let i = 1; i < best.length - 1 && !improved; i++) {
-      for (let j = i + 1; j < best.length; j++) {
-        const candidate = reverseSegment(best, i, j);
-        if (routeDistance(candidate) < currentDistance - 0.000001) {
-          best = candidate;
-          improved = true;
-          break;
-        }
-      }
+    if (!Array.isArray(route) || route.length < 4) {
+        return [...(route || [])];
     }
-  }
-  return best;
+
+    let bestRoute = [...route];
+    let improved = true;
+    let iterations = 0;
+    const maxIterations = 100;
+
+    while (improved && iterations < maxIterations) {
+        improved = false;
+        iterations++;
+
+        for (let i = 1; i < bestRoute.length - 2; i++) {
+            for (let k = i + 1; k < bestRoute.length - 1; k++) {
+                const candidate = [
+                    ...bestRoute.slice(0, i),
+                    ...bestRoute.slice(i, k + 1).reverse(),
+                    ...bestRoute.slice(k + 1),
+                ];
+
+                if (routeDistance(candidate) < routeDistance(bestRoute)) {
+                    bestRoute = candidate;
+                    improved = true;
+                }
+            }
+        }
+    }
+
+    return bestRoute;
 }
 
 function longestRoute(locations) {
