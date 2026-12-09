@@ -436,12 +436,13 @@ if (!Number.isFinite(Number(selectedMileage)) || Number(selectedMileage) <= 0) {
       }
       setMessage(editId && !saveAsNew ? "Route updated successfully." : "Your travel has been saved successfully!");
       setMessageType("success");
-    } catch (error) {
-      setMessage(error.message || "Could not save this route.");
-      setMessageType("error");
-    } finally {
-      setSaving(false);
     }
+    catch (error) {
+    setMessage(error.message || "Unable to save the route. Please try again.");
+    setMessageType("error");
+} finally {
+    setSaving(false);
+}
   }
 
   const bestOption = useMemo(() => results?.options[results.bestIndex], [results]);
