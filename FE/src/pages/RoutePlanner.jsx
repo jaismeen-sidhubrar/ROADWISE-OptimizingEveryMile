@@ -283,79 +283,105 @@ export default function RoutePlanner() {
     setAddresses((current) => current.map((address, i) => i === index ? value : address));
   }
 
-  async function findRoute() {
+async function findRoute() {
     setMessage("");
+
     const stops = addresses.map((address) => address.trim());
 
-if (stops.some((address) => !address)) {
-    setMessage("Please fill in every stop address before finding a route.");
-    setMessageType("error");
-    return;
-}
+    // Validate empty addresses
+    if (stops.some((address) => !address)) {
+        setMessage("Please fill in every stop address before finding a route.");
+        setMessageType("error");
+        return;
+    }
 
-if (stops.length < 2) {
-    setMessage("Please enter at least two stop addresses.");
-    setMessageType("error");
-    return;
-}
+    // Validate minimum stops
+    if (stops.length < 2) {
+        setMessage("Please enter at least two addresses.");
+        setMessageType("error");
+        return;
+    }
+
+    // Validate duplicate addresses
+    const normalizedStops = stops.map((stop) => stop.toLowerCase());
+
+    if (new Set(normalizedStops).size !== normalizedStops.length) {
+        setMessage("Duplicate stop addresses are not allowed. Please remove repeated stops.");
+        setMessageType("error");
+        return;
+    }
+
     const price = Number(fuelPrice);
     const speed = Number(averageSpeed);
-    if (stops.length < 2) {
-      setMessage("Please enter at least two addresses.");
-      return;
-    }
+
     if (!vehicleId) {
-      setVehicleError(true);
-      return;
+        setVehicleError(true);
+        return;
     }
+
     if (!(price > 0) || !(selectedMileage > 0) || !(speed > 0)) {
-      setMessage("Please enter valid trip details.");
-      return;
+        setMessage("Please enter valid trip details.");
+        setMessageType("error");
+        return;
     }
+
     setVehicleError(false);
     setLoading(true);
     setResults(null);
+
     try {
-      const locations = [];
-      for (let i = 0; i < stops.length; i++) {
-        setLoadingMessage(`Finding location ${i + 1} of ${stops.length}...`);
-        locations.push(await geocodeAddress(stops[i]));
-        if (i < stops.length - 1) await delay(1000);
-      }
-      setLoadingMessage("Calculating your route options...");
-      const nearest = nearestNeighbour(locations);
-      const optimized = twoOpt(nearest);
-      const longest = longestRoute(locations);
-      const options = [
-        { algorithm: "Nearest Neighbour", route: nearest, journey: buildJourney(nearest, selectedMileage, price, speed) },
-        { algorithm: "2-Opt Heuristic", route: optimized, journey: buildJourney(optimized, selectedMileage, price, speed) },
-        { algorithm: "Longest Route", route: longest, journey: buildJourney(longest, selectedMileage, price, speed) },
-      ];
-      const diff = Math.abs(options[0].journey.totalDistance - options[1].journey.totalDistance);
-      const best = diff < 0.001
-        ? (options[0].journey.totalFuel <= options[1].journey.totalFuel ? 0 : 1)
-        : (options[0].journey.totalDistance < options[1].journey.totalDistance ? 0 : 1);
-      setResults({ options, originalAddresses: stops, mileage: selectedMileage, fuelPrice: price, averageSpeed: speed, bestIndex: best });
-      setSelectedIndex(best);
-      setMessage("Route options calculated successfully.");
-      setMessageType("success");
+        const locations = [];
+
+        for (let i = 0; i < stops.length; i++) {
+            setLoadingMessage(`Finding location ${i + 1} of ${stops.length}...`);
+            locations.push(await geocodeAddress(stops[i]));
+
+            if (i < stops.length - 1) {
+                await delay(1000);
+            }
+        }
+
+        setLoadingMessage("Calculating your route options...");
+
+        const nearest = nearestNeighbour(locations);
+        const optimized = twoOpt(nearest);
+        const longest = longestRoute(locations);
+
+        const options = [
+            { algorithm: "Nearest Neighbour", route: nearest, journey: buildJourney(nearest, selectedMileage, price, speed) },
+            { algorithm: "2-Opt Heuristic", route: optimized, journey: buildJourney(optimized, selectedMileage, price, speed) },
+            { algorithm: "Longest Route", route: longest, journey: buildJourney(longest, selectedMileage, price, speed) },
+        ];
+
+        const diff = Math.abs(
+            options[0].journey.totalDistance - options[1].journey.totalDistance
+        );
+
+        const best = diff < 0.001
+            ? (options[0].journey.totalFuel <= options[1].journey.totalFuel ? 0 : 1)
+            : (options[0].journey.totalDistance < options[1].journey.totalDistance ? 0 : 1);
+
+        setResults({
+            options,
+            originalAddresses: stops,
+            mileage: selectedMileage,
+            fuelPrice: price,
+            averageSpeed: speed,
+            bestIndex: best,
+        });
+
+        setSelectedIndex(best);
+        setMessage("Route options calculated successfully.");
+        setMessageType("success");
+
     } catch (error) {
-    setMessage(error.message || "Unable to find one or more addresses.");
-    setMessageType("error");
-    setLoading(false);
-    return;
-} finally {
-      setLoading(false);
+        setMessage(error.message || "Unable to find one or more addresses.");
+        setMessageType("error");
+
+    } finally {
+        setLoading(false);
     }
-
-    const normalizedStops = stops.map((stop) => stop.toLowerCase());
-
-if (new Set(normalizedStops).size !== normalizedStops.length) {
-    setMessage("Duplicate stop addresses are not allowed. Please remove repeated stops.");
-    setMessageType("error");
-    return;
 }
-  }
 
   async function saveSelectedRoute(option) {
     if (!results || !option) return;
