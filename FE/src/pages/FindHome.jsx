@@ -367,7 +367,11 @@ if (safeVehicles.length > 0) {
             map.setView(points[0], 15);
         }
 
-        map.invalidateSize();
+        requestAnimationFrame(() => {
+    if (mapRef.current) {
+        mapRef.current.invalidateSize();
+    }
+});
     }, [routeData]);
 
     // Remove the Leaflet map when the React page unmounts.
