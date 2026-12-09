@@ -119,7 +119,21 @@ export default function FindHome() {
 
                 try {
                     const vehicleList = await api("/vehicles");
-                    setVehicles(vehicleList);
+                    const safeVehicles = Array.isArray(vehicleList) ? vehicleList : [];
+
+setVehicles(safeVehicles);
+
+if (safeVehicles.length > 0) {
+    const mileage = Number(safeVehicles[0].mileage);
+
+    setSelectedMileage(
+        Number.isFinite(mileage) && mileage > 0
+            ? mileage
+            : DEFAULT_MILEAGE
+    );
+} else {
+    setSelectedMileage(DEFAULT_MILEAGE);
+}
                 } catch {
                     // Keep the original default mileage if vehicles cannot load.
                 }
