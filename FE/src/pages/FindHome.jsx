@@ -243,23 +243,20 @@ if (safeVehicles.length > 0) {
                 setLocating(false);
             },
             (error) => {
-                const messages = {
-                    1: "Location permission was denied. Allow location access in your browser settings and press “Refresh my location”.",
-                    2: "Your location couldn't be determined. Check that GPS or Wi-Fi is on and try again.",
-                    3: "Getting your location took too long. Please try again.",
-                };
+    let message = "Unable to access your current location.";
 
-                showStatus(
-                    messages[error.code] || "Could not get your location.",
-                    "error"
-                );
-                setLocating(false);
-            },
-            {
-                enableHighAccuracy: true,
-                timeout: 15000,
-                maximumAge: 0,
-            }
+    if (error.code === 1) {
+        message = "Location permission denied. Please allow location access in your browser.";
+    } else if (error.code === 2) {
+        message = "Your current location could not be determined.";
+    } else if (error.code === 3) {
+        message = "Location request timed out. Please try again.";
+    }
+
+    setStatus({ type: "error", text: message });
+    setLocating(false);
+    setLoading(false);
+}
         );
     }, [homeUser, showStatus]);
 
