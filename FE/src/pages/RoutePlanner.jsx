@@ -278,6 +278,14 @@ if (stops.length < 2) {
     } finally {
       setLoading(false);
     }
+
+    const normalizedStops = stops.map((stop) => stop.toLowerCase());
+
+if (new Set(normalizedStops).size !== normalizedStops.length) {
+    setMessage("Duplicate stop addresses are not allowed. Please remove repeated stops.");
+    setMessageType("error");
+    return;
+}
   }
 
   async function saveSelectedRoute(option) {
