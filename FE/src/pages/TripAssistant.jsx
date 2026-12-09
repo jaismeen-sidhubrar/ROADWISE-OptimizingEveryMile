@@ -74,6 +74,13 @@ export default function TripAssistant() {
         }
     };
 
+    const handleClearChat = () => {
+        if (sending) return;
+        setMessages([]);
+        setInputMessage("");
+        setError("");
+    };
+
     return (
         <div className="chat-shell">
             <div className="chat-routebar">
@@ -84,7 +91,12 @@ export default function TripAssistant() {
                 <select
                     id="assistant-route"
                     value={selectedRoute}
-                    onChange={(e) => setSelectedRoute(e.target.value)}
+                    onChange={(e) => {
+                        setSelectedRoute(e.target.value);
+                        setMessages([]);
+                        setInputMessage("");
+                        setError("");
+                    }}
                     disabled={loadingRoutes || routes.length === 0}
                 >
                     <option value="">
@@ -101,6 +113,22 @@ export default function TripAssistant() {
                         </option>
                     ))}
                 </select>
+
+                <button
+                    type="button"
+                    onClick={handleClearChat}
+                    disabled={messages.length === 0 || sending}
+                    style={{
+                        padding: "11px 16px",
+                        border: "1px solid var(--border)",
+                        background: "var(--white)",
+                        cursor: "pointer",
+                        fontFamily: "inherit",
+                        whiteSpace: "nowrap",
+                    }}
+                >
+                    Clear Chat
+                </button>
             </div>
 
             <div className="chat-messages">
