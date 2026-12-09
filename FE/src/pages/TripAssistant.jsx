@@ -133,14 +133,82 @@ export default function TripAssistant() {
                     </div>
                 )}
 
+
                 {messages.map((msg, index) => (
                     <div
                         key={index}
-                        className={`chat-msg ${msg.role === "user" ? "user" : msg.role === "error" ? "error" : ""}`}
+                        className={`chat-msg ${msg.role === "user"
+                                ? "user"
+                                : msg.role === "error"
+                                    ? "error"
+                                    : ""
+                            }`}
                     >
                         <div className="chat-bubble">{msg.text}</div>
+
+                        {msg.role === "assistant" && msg.places?.length > 0 && (
+                            <div className="place-list">
+                                {msg.places.map((place, placeIndex) => (
+                                    <div
+                                        className="place-card"
+                                        key={place.placeId || placeIndex}
+                                    >
+                                        {place.image ? (
+                                            <img
+                                                src={place.image}
+                                                alt={place.name || "Suggested place"}
+                                                className="place-img"
+                                            />
+                                        ) : (
+                                            <div className="place-img placeholder">
+                                                📍
+                                            </div>
+                                        )}
+
+                                        <div className="place-body">
+                                            <span className="place-order">
+                                                STOP {placeIndex + 1}
+                                            </span>
+
+                                            <h4>{place.name || "Unnamed place"}</h4>
+
+                                            {place.type && (
+                                                <span className="place-desc">
+                                                    {place.type}
+                                                </span>
+                                            )}
+
+                                            {place.summary && (
+                                                <p className="place-summary">
+                                                    {place.summary}
+                                                </p>
+                                            )}
+
+                                            {place.address && (
+                                                <p className="place-address">
+                                                    {place.address}
+                                                </p>
+                                            )}
+
+                                            <div className="place-actions">
+                                                {place.mapsUrl && (
+                                                    <a
+                                                        href={place.mapsUrl}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                    >
+                                                        View on Google Maps ↗
+                                                    </a>
+                                                )}
+                                            </div>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
                     </div>
                 ))}
+
 
                 {sending && (
                     <div className="chat-msg">
