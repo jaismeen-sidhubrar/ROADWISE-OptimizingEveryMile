@@ -230,7 +230,12 @@ if (safeVehicles.length > 0) {
                 }
 
                 // Preserve CE1 logic: recommend the shortest road route.
-                options.sort((a, b) => a.distanceKm - b.distanceKm);
+                options.sort((a, b) => {
+    const distanceA = Number(a.distanceKm);
+    const distanceB = Number(b.distanceKm);
+
+    return distanceA - distanceB;
+});
 
                 setRouteData({
                     best: options[0],
