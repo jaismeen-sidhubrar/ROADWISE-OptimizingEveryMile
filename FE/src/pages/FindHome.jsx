@@ -9,18 +9,29 @@ const DEFAULT_MILEAGE = 15;
 const DEFAULT_FUEL_PRICE = 100;
 
 function haversineKm(a, b) {
+    if (
+        !a || !b ||
+        !Number.isFinite(Number(a.lat)) ||
+        !Number.isFinite(Number(a.lng)) ||
+        !Number.isFinite(Number(b.lat)) ||
+        !Number.isFinite(Number(b.lng))
+    ) {
+        return 0;
+    }
+
     const R = 6371;
-    const rad = (degrees) => (degrees * Math.PI) / 180;
-    const dLat = rad(b.lat - a.lat);
-    const dLng = rad(b.lng - a.lng);
+    const toRad = (value) => (value * Math.PI) / 180;
 
-    const h =
+    const dLat = toRad(Number(b.lat) - Number(a.lat));
+    const dLng = toRad(Number(b.lng) - Number(a.lng));
+
+    const value =
         Math.sin(dLat / 2) ** 2 +
-        Math.cos(rad(a.lat)) *
-            Math.cos(rad(b.lat)) *
-            Math.sin(dLng / 2) ** 2;
+        Math.cos(toRad(Number(a.lat))) *
+        Math.cos(toRad(Number(b.lat))) *
+        Math.sin(dLng / 2) ** 2;
 
-    return 2 * R * Math.asin(Math.sqrt(h));
+    return 2 * R * Math.asin(Math.sqrt(Math.min(1, value)));
 }
 
 function formatTime(minutes) {
