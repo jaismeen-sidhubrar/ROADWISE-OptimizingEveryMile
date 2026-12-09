@@ -1,3 +1,4 @@
+import Footer from "../components/landing/Footer";
 import { useEffect, useMemo, useRef, useState } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
@@ -378,418 +379,424 @@ export default function RouteHistory() {
     ================================================= */
 
     return (
-        <main className="route-history-page">
+        <>
+            <main className="route-history-page">
 
-            {/* PAGE HEADER */}
+                {/* PAGE HEADER */}
 
-            <section className="rh-header">
+                <section className="rh-header">
 
-                <div className="rh-header-top">
-                    <span className="rh-section-number">03</span>
+                    <div className="rh-header-top">
+                        <span className="rh-section-number">03</span>
 
-                    <div className="rh-header-line" />
+                        <div className="rh-header-line" />
 
-                    <span className="rh-header-caption">
-                        YOUR JOURNEYS
-                    </span>
-                </div>
+                        <span className="rh-header-caption">
+                            YOUR JOURNEYS
+                        </span>
+                    </div>
 
-                <div className="rh-heading-row">
-                    <div>
-                        <div className="rh-eyebrow">
-                            <span />
-                            SAVED ROUTES
+                    <div className="rh-heading-row">
+                        <div>
+                            <div className="rh-eyebrow">
+                                <span />
+                                SAVED ROUTES
+                            </div>
+
+                            <h1>
+                                Route <span>History</span>
+                            </h1>
                         </div>
 
-                        <h1>
-                            Route <span>History</span>
-                        </h1>
+                        <p>
+                            Your previously saved journeys and optimized routes.
+                        </p>
                     </div>
-
-                    <p>
-                        Your previously saved journeys and optimized routes.
-                    </p>
-                </div>
-
-            </section>
-
-            {/* SEARCH AND FILTERS */}
-
-            {!loading && !error && routes.length > 0 && (
-                <section className="rh-toolbar">
-
-                    <div className="rh-search">
-                        <span>⌕</span>
-
-                        <input
-                            type="text"
-                            placeholder="Search your saved journeys..."
-                            value={searchTerm}
-                            onChange={e => setSearchTerm(e.target.value)}
-                        />
-                    </div>
-
-                    <div className="rh-distance-filters">
-
-                        <input
-                            type="number"
-                            min="0"
-                            placeholder="Min distance (km)"
-                            value={minDistance}
-                            onChange={e => setMinDistance(e.target.value)}
-                        />
-
-                        <input
-                            type="number"
-                            min="0"
-                            placeholder="Max distance (km)"
-                            value={maxDistance}
-                            onChange={e => setMaxDistance(e.target.value)}
-                        />
-
-                    </div>
-
-                    <button
-                        className="rh-refresh-btn"
-                        onClick={fetchRoutes}
-                        disabled={loading}
-                    >
-                        ↻ Refresh
-                    </button>
 
                 </section>
-            )}
 
-            {/* ROUTE COUNT */}
+                {/* SEARCH AND FILTERS */}
 
-            {!loading && !error && routes.length > 0 && (
-                <div className="rh-results-bar">
+                {!loading && !error && routes.length > 0 && (
+                    <section className="rh-toolbar">
 
-                    <p>
-                        SHOWING
-                        <strong> {filteredRoutes.length} </strong>
-                        OF
-                        <strong> {routes.length} </strong>
-                        SAVED JOURNEYS
-                    </p>
+                        <div className="rh-search">
+                            <span>⌕</span>
 
-                    <button
-                        className="rh-clear-btn"
-                        onClick={clearFilters}
-                    >
-                        Clear filters ↗
-                    </button>
+                            <input
+                                type="text"
+                                placeholder="Search your saved journeys..."
+                                value={searchTerm}
+                                onChange={e => setSearchTerm(e.target.value)}
+                            />
+                        </div>
 
-                </div>
-            )}
+                        <div className="rh-distance-filters">
 
-            {/* LOADING */}
+                            <input
+                                type="number"
+                                min="0"
+                                placeholder="Min distance (km)"
+                                value={minDistance}
+                                onChange={e => setMinDistance(e.target.value)}
+                            />
 
-            {loading && (
-                <div className="rh-state">
-                    <div className="rh-loader" />
-                    <p>Loading your journeys...</p>
-                </div>
-            )}
+                            <input
+                                type="number"
+                                min="0"
+                                placeholder="Max distance (km)"
+                                value={maxDistance}
+                                onChange={e => setMaxDistance(e.target.value)}
+                            />
 
-            {/* ERROR */}
+                        </div>
 
-            {!loading && error && (
-                <div className="rh-state rh-error">
-                    <h2>Unable to load your journeys</h2>
-                    <p>{error}</p>
+                        <button
+                            className="rh-refresh-btn"
+                            onClick={fetchRoutes}
+                            disabled={loading}
+                        >
+                            ↻ Refresh
+                        </button>
 
-                    <button onClick={fetchRoutes}>
-                        Try Again
-                    </button>
-                </div>
-            )}
+                    </section>
+                )}
 
-            {/* EMPTY STATE */}
+                {/* ROUTE COUNT */}
 
-            {!loading && !error && routes.length === 0 && (
-                <div className="rh-empty">
-                    <span>↗</span>
-                    <p className="rh-eyebrow">YOUR NEXT JOURNEY</p>
-                    <h2>No saved routes yet.</h2>
-                    <p>
-                        Your optimized and saved journeys will appear here.
-                    </p>
-                </div>
-            )}
+                {!loading && !error && routes.length > 0 && (
+                    <div className="rh-results-bar">
 
-            {/* NO FILTER RESULTS */}
-
-            {!loading &&
-                !error &&
-                routes.length > 0 &&
-                filteredRoutes.length === 0 && (
-                    <div className="rh-empty">
-                        <h2>No matching journeys.</h2>
-                        <p>Try changing your search or distance filters.</p>
+                        <p>
+                            SHOWING
+                            <strong> {filteredRoutes.length} </strong>
+                            OF
+                            <strong> {routes.length} </strong>
+                            SAVED JOURNEYS
+                        </p>
 
                         <button
                             className="rh-clear-btn"
                             onClick={clearFilters}
                         >
-                            Clear filters
+                            Clear filters ↗
+                        </button>
+
+                    </div>
+                )}
+
+                {/* LOADING */}
+
+                {loading && (
+                    <div className="rh-state">
+                        <div className="rh-loader" />
+                        <p>Loading your journeys...</p>
+                    </div>
+                )}
+
+                {/* ERROR */}
+
+                {!loading && error && (
+                    <div className="rh-state rh-error">
+                        <h2>Unable to load your journeys</h2>
+                        <p>{error}</p>
+
+                        <button onClick={fetchRoutes}>
+                            Try Again
                         </button>
                     </div>
                 )}
 
-            {/* SAVED JOURNEYS */}
+                {/* EMPTY STATE */}
 
-            {!loading && !error && filteredRoutes.length > 0 && (
-                <section className="rh-routes-list">
+                {!loading && !error && routes.length === 0 && (
+                    <div className="rh-empty">
+                        <span>↗</span>
+                        <p className="rh-eyebrow">YOUR NEXT JOURNEY</p>
+                        <h2>No saved routes yet.</h2>
+                        <p>
+                            Your optimized and saved journeys will appear here.
+                        </p>
+                    </div>
+                )}
 
-                    {filteredRoutes.map((route, index) => (
-                        <article
-                            className="rh-route-card"
-                            key={route._id}
+                {/* NO FILTER RESULTS */}
+
+                {!loading &&
+                    !error &&
+                    routes.length > 0 &&
+                    filteredRoutes.length === 0 && (
+                        <div className="rh-empty">
+                            <h2>No matching journeys.</h2>
+                            <p>Try changing your search or distance filters.</p>
+
+                            <button
+                                className="rh-clear-btn"
+                                onClick={clearFilters}
+                            >
+                                Clear filters
+                            </button>
+                        </div>
+                    )}
+
+                {/* SAVED JOURNEYS */}
+
+                {!loading && !error && filteredRoutes.length > 0 && (
+                    <section className="rh-routes-list">
+
+                        {filteredRoutes.map((route, index) => (
+                            <article
+                                className="rh-route-card"
+                                key={route._id}
+                            >
+
+                                {/* LEFT INFORMATION PANEL */}
+
+                                <div className="rh-route-info">
+
+                                    <span className="rh-route-number">
+                                        SAVED JOURNEY {String(index + 1).padStart(2, "0")}
+                                    </span>
+
+                                    <h2>
+                                        {route.origin?.name || "Starting point"}
+
+                                        <span className="rh-route-arrow"> → </span>
+
+                                        {route.destination?.name || "Destination"}
+                                    </h2>
+
+                                    <p className="rh-saved-date">
+                                        Saved on {formatDate(route.createdAt)}
+                                    </p>
+
+                                    <div className="rh-info-divider" />
+
+                                    <div className="rh-info-row">
+                                        <span>START</span>
+                                        <strong>
+                                            {route.origin?.name || "Unavailable"}
+                                        </strong>
+                                    </div>
+
+                                    <div className="rh-info-divider" />
+
+                                    <div className="rh-info-row">
+                                        <span>DESTINATIONS</span>
+                                        <strong>
+                                            {getDestinationCount(route)}
+                                        </strong>
+                                    </div>
+
+                                    <div className="rh-info-divider" />
+
+                                    <div className="rh-info-row">
+                                        <span>TOTAL DISTANCE</span>
+                                        <strong>
+                                            {Number(route.distanceKm || 0).toFixed(2)} km
+                                        </strong>
+                                    </div>
+
+                                    <div className="rh-info-divider" />
+
+                                    <div className="rh-info-row">
+                                        <span>FUEL CONSUMED</span>
+                                        <strong>
+                                            {Number(route.fuelLitres || 0).toFixed(2)} L
+                                        </strong>
+                                    </div>
+
+                                    <div className="rh-info-divider" />
+
+                                    <div className="rh-info-row">
+                                        <span>ESTIMATED FUEL COST</span>
+                                        <strong>
+                                            ₹{Number(route.fuelCost || 0).toFixed(2)}
+                                        </strong>
+                                    </div>
+
+                                    <div className="rh-info-divider" />
+
+                                    <div className="rh-info-row">
+                                        <span>ALGORITHM</span>
+                                        <strong>
+                                            {route.algorithm || "Not specified"}
+                                        </strong>
+                                    </div>
+
+                                    {/* ACTIONS */}
+
+                                    <div className="rh-route-actions">
+
+                                        <button
+                                            className="edit-route-btn"
+                                            onClick={() => openEditModal(route)}
+                                        >
+                                            Edit Route Name
+                                        </button>
+
+                                        <button
+                                            className="delete-route-btn"
+                                            onClick={() => openDeleteModal(route)}
+                                        >
+                                            Delete Route
+                                        </button>
+
+                                    </div>
+
+                                </div>
+
+                                {/* RIGHT MAP PANEL */}
+
+                                <div className="rh-map-panel">
+
+                                    <RouteMap route={route} />
+
+                                    <div className="rh-map-label">
+                                        OPTIMIZED JOURNEY
+                                    </div>
+
+                                </div>
+
+                            </article>
+                        ))}
+
+                    </section>
+                )}
+
+                {/* EDIT ROUTE MODAL */}
+
+                {editingRoute && (
+                    <div
+                        className="edit-modal-overlay"
+                        onClick={closeEditModal}
+                    >
+                        <div
+                            className="edit-modal"
+                            onClick={e => e.stopPropagation()}
                         >
 
-                            {/* LEFT INFORMATION PANEL */}
+                            <span className="edit-modal-label">
+                                UPDATE JOURNEY
+                            </span>
 
-                            <div className="rh-route-info">
+                            <h2>Edit Route Name</h2>
 
-                                <span className="rh-route-number">
-                                    SAVED JOURNEY {String(index + 1).padStart(2, "0")}
-                                </span>
+                            <p>
+                                Give your saved journey a new name.
+                            </p>
 
-                                <h2>
-                                    {route.origin?.name || "Starting point"}
+                            <form onSubmit={handleEditRoute}>
 
-                                    <span className="rh-route-arrow"> → </span>
+                                <input
+                                    type="text"
+                                    value={editedName}
+                                    onChange={e => setEditedName(e.target.value)}
+                                    placeholder="Enter route name"
+                                    maxLength={100}
+                                    autoFocus
+                                />
 
-                                    {route.destination?.name || "Destination"}
-                                </h2>
+                                {editError && (
+                                    <p className="rh-modal-error">
+                                        {editError}
+                                    </p>
+                                )}
 
-                                <p className="rh-saved-date">
-                                    Saved on {formatDate(route.createdAt)}
+                                <div className="edit-modal-actions">
+
+                                    <button
+                                        type="button"
+                                        onClick={closeEditModal}
+                                        disabled={saving}
+                                        className="edit-modal-back"
+                                    >
+                                        Cancel
+                                    </button>
+
+                                    <button
+                                        type="submit"
+                                        disabled={saving}
+                                        className="edit-modal-save"
+                                    >
+                                        {saving ? "Saving..." : "Save Changes"}
+                                    </button>
+
+                                </div>
+
+                            </form>
+
+                        </div>
+                    </div>
+                )}
+
+                {/* DELETE ROUTE MODAL */}
+
+                {deletingRoute && (
+                    <div
+                        className="delete-modal-overlay"
+                        onClick={closeDeleteModal}
+                    >
+                        <div
+                            className="delete-modal"
+                            onClick={e => e.stopPropagation()}
+                        >
+
+                            <div className="delete-modal-icon">!</div>
+
+                            <span className="delete-modal-label">
+                                CONFIRM DELETION
+                            </span>
+
+                            <div className="delete-modal-content">
+
+                                <h3>Delete this route?</h3>
+
+                                <p>
+                                    Are you sure you want to permanently delete{" "}
+                                    <strong>
+                                        {deletingRoute.name || "Untitled Route"}
+                                    </strong>
+                                    ? This action cannot be undone.
                                 </p>
 
-                                <div className="rh-info-divider" />
-
-                                <div className="rh-info-row">
-                                    <span>START</span>
-                                    <strong>
-                                        {route.origin?.name || "Unavailable"}
-                                    </strong>
-                                </div>
-
-                                <div className="rh-info-divider" />
-
-                                <div className="rh-info-row">
-                                    <span>DESTINATIONS</span>
-                                    <strong>
-                                        {getDestinationCount(route)}
-                                    </strong>
-                                </div>
-
-                                <div className="rh-info-divider" />
-
-                                <div className="rh-info-row">
-                                    <span>TOTAL DISTANCE</span>
-                                    <strong>
-                                        {Number(route.distanceKm || 0).toFixed(2)} km
-                                    </strong>
-                                </div>
-
-                                <div className="rh-info-divider" />
-
-                                <div className="rh-info-row">
-                                    <span>FUEL CONSUMED</span>
-                                    <strong>
-                                        {Number(route.fuelLitres || 0).toFixed(2)} L
-                                    </strong>
-                                </div>
-
-                                <div className="rh-info-divider" />
-
-                                <div className="rh-info-row">
-                                    <span>ESTIMATED FUEL COST</span>
-                                    <strong>
-                                        ₹{Number(route.fuelCost || 0).toFixed(2)}
-                                    </strong>
-                                </div>
-
-                                <div className="rh-info-divider" />
-
-                                <div className="rh-info-row">
-                                    <span>ALGORITHM</span>
-                                    <strong>
-                                        {route.algorithm || "Not specified"}
-                                    </strong>
-                                </div>
-
-                                {/* ACTIONS */}
-
-                                <div className="rh-route-actions">
-
-                                    <button
-                                        className="edit-route-btn"
-                                        onClick={() => openEditModal(route)}
-                                    >
-                                        Edit Route Name
-                                    </button>
-
-                                    <button
-                                        className="delete-route-btn"
-                                        onClick={() => openDeleteModal(route)}
-                                    >
-                                        Delete Route
-                                    </button>
-
-                                </div>
-
                             </div>
 
-                            {/* RIGHT MAP PANEL */}
-
-                            <div className="rh-map-panel">
-
-                                <RouteMap route={route} />
-
-                                <div className="rh-map-label">
-                                    OPTIMIZED JOURNEY
-                                </div>
-
-                            </div>
-
-                        </article>
-                    ))}
-
-                </section>
-            )}
-
-            {/* EDIT ROUTE MODAL */}
-
-            {editingRoute && (
-                <div
-                    className="edit-modal-overlay"
-                    onClick={closeEditModal}
-                >
-                    <div
-                        className="edit-modal"
-                        onClick={e => e.stopPropagation()}
-                    >
-
-                        <span className="edit-modal-label">
-                            UPDATE JOURNEY
-                        </span>
-
-                        <h2>Edit Route Name</h2>
-
-                        <p>
-                            Give your saved journey a new name.
-                        </p>
-
-                        <form onSubmit={handleEditRoute}>
-
-                            <input
-                                type="text"
-                                value={editedName}
-                                onChange={e => setEditedName(e.target.value)}
-                                placeholder="Enter route name"
-                                maxLength={100}
-                                autoFocus
-                            />
-
-                            {editError && (
+                            {deleteError && (
                                 <p className="rh-modal-error">
-                                    {editError}
+                                    {deleteError}
                                 </p>
                             )}
 
-                            <div className="edit-modal-actions">
+                            <div className="delete-modal-actions">
 
                                 <button
-                                    type="button"
-                                    onClick={closeEditModal}
-                                    disabled={saving}
-                                    className="edit-modal-back"
+                                    className="delete-modal-back"
+                                    onClick={closeDeleteModal}
+                                    disabled={deleting}
                                 >
                                     Cancel
                                 </button>
 
                                 <button
-                                    type="submit"
-                                    disabled={saving}
-                                    className="edit-modal-save"
+                                    className="delete-modal-confirm"
+                                    onClick={handleDeleteRoute}
+                                    disabled={deleting}
                                 >
-                                    {saving ? "Saving..." : "Save Changes"}
+                                    {deleting ? "Deleting..." : "Delete Route"}
                                 </button>
 
                             </div>
 
-                        </form>
-
-                    </div>
-                </div>
-            )}
-
-            {/* DELETE ROUTE MODAL */}
-
-            {deletingRoute && (
-                <div
-                    className="delete-modal-overlay"
-                    onClick={closeDeleteModal}
-                >
-                    <div
-                        className="delete-modal"
-                        onClick={e => e.stopPropagation()}
-                    >
-
-                        <div className="delete-modal-icon">!</div>
-
-                        <span className="delete-modal-label">
-                            CONFIRM DELETION
-                        </span>
-
-                        <div className="delete-modal-content">
-
-                            <h3>Delete this route?</h3>
-
-                            <p>
-                                Are you sure you want to permanently delete{" "}
-                                <strong>
-                                    {deletingRoute.name || "Untitled Route"}
-                                </strong>
-                                ? This action cannot be undone.
-                            </p>
-
-                        </div>
-
-                        {deleteError && (
-                            <p className="rh-modal-error">
-                                {deleteError}
-                            </p>
-                        )}
-
-                        <div className="delete-modal-actions">
-
-                            <button
-                                className="delete-modal-back"
-                                onClick={closeDeleteModal}
-                                disabled={deleting}
-                            >
-                                Cancel
-                            </button>
-
-                            <button
-                                className="delete-modal-confirm"
-                                onClick={handleDeleteRoute}
-                                disabled={deleting}
-                            >
-                                {deleting ? "Deleting..." : "Delete Route"}
-                            </button>
 
                         </div>
 
                     </div>
-                </div>
-            )}
+                )}
 
-        </main>
+            </main>
+
+            <Footer />
+        </>
     );
 }
