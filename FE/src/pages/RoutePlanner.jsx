@@ -89,25 +89,34 @@ function twoOpt(route) {
     return bestRoute;
 }
 
-function longestRoute(locations) {
-  let best = [...locations];
-  let improved = true;
-  while (improved) {
-    improved = false;
-    const currentDistance = routeDistance(best);
-    for (let i = 1; i < best.length - 1 && !improved; i++) {
-      for (let j = i + 1; j < best.length; j++) {
-        const candidate = reverseSegment(best, i, j);
-        if (routeDistance(candidate) > currentDistance + 0.000001) {
-          best = candidate;
-          improved = true;
-          break;
-        }
-      }
+function longestRoute(points) {
+    if (!Array.isArray(points) || points.length < 2) {
+        return [...(points || [])];
     }
-  }
-  return best;
+
+    const remaining = [...points.slice(1)];
+    const route = [points[0]];
+
+    while (remaining.length > 0) {
+        const current = route[route.length - 1];
+        let farthestIndex = 0;
+        let farthestDistance = -1;
+
+        remaining.forEach((point, index) => {
+            const distance = distanceBetween(current, point);
+
+            if (distance > farthestDistance) {
+                farthestDistance = distance;
+                farthestIndex = index;
+            }
+        });
+
+        route.push(remaining.splice(farthestIndex, 1)[0]);
+    }
+
+    return route;
 }
+
 
 function buildJourney(route, mileage, fuelPrice, speed) {
   const legs = route.slice(0, -1).map((from, i) => {
