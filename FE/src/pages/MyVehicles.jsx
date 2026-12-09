@@ -12,6 +12,10 @@ export default function MyVehicles() {
     const [saving, setSaving] = useState(false);
     const [formError, setFormError] = useState("");
     const [editingVehicle, setEditingVehicle] = useState(null);
+    // Delete vehicle states
+    const [deletingVehicle, setDeletingVehicle] = useState(null);
+    const [deleting, setDeleting] = useState(false);
+    const [deleteError, setDeleteError] = useState("");
 
     const [formData, setFormData] = useState({
         name: "",
@@ -150,6 +154,36 @@ export default function MyVehicles() {
         }
     };
 
+    // Delete selected vehicle
+    const handleDeleteVehicle = async () => {
+        if (!deletingVehicle) return;
+
+        try {
+            setDeleting(true);
+            setDeleteError("");
+
+            await api(`/vehicles/${deletingVehicle._id}`, {
+                method: "DELETE",
+            });
+
+            // Remove deleted vehicle from the UI
+            setVehicles((previous) =>
+                previous.filter(
+                    (vehicle) => vehicle._id !== deletingVehicle._id
+                )
+            );
+
+            setDeletingVehicle(null);
+
+        } catch (err) {
+            setDeleteError(
+                err.message || "Unable to delete vehicle."
+            );
+        } finally {
+            setDeleting(false);
+        }
+    };
+
     return (
         <div className="my-vehicles-page">
             <div className="vehicle-section-heading">
@@ -223,6 +257,17 @@ export default function MyVehicles() {
                                         onClick={() => openEditForm(vehicle)}
                                     >
                                         Edit
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        className="vehicle-delete-btn"
+                                        onClick={() => {
+                                            setDeleteError("");
+                                            setDeletingVehicle(vehicle);
+                                        }}
+                                    >
+                                        Delete
                                     </button>
                                 </div>
                             </div>
@@ -365,6 +410,70 @@ export default function MyVehicles() {
                     </div>
                 )}
             </div>
+            {/* Delete Vehicle Confirmation Modal */}
+            {deletingVehicle && (
+                <div className="vehicle-delete-modal-overlay">
+                    <div
+                        className="vehicle-delete-modal"
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby="vehicle-delete-title"
+                    >
+                        <div className="vehicle-delete-icon">
+                            !
+                        </div>
+
+                        <span className="vehicle-delete-label">
+                            DELETE VEHICLE
+                        </span>
+
+                        <h3 id="vehicle-delete-title">
+                            Are you sure?
+                        </h3>
+
+                        <p>
+                            You are about to delete{" "}
+                            <strong>{deletingVehicle.name}</strong> from your
+                            garage. This action cannot be undone.
+                        </p>
+
+                        {deleteError && (
+                            <p
+                                role="alert"
+                                style={{
+                                    color: "#a12d2d",
+                                    fontSize: "12px",
+                                }}
+                            >
+                                {deleteError}
+                            </p>
+                        )}
+
+                        <div className="vehicle-delete-actions">
+                            <button
+                                type="button"
+                                className="vehicle-delete-back"
+                                disabled={deleting}
+                                onClick={() => {
+                                    setDeletingVehicle(null);
+                                    setDeleteError("");
+                                }}
+                            >
+                                Cancel
+                            </button>
+
+                            <button
+                                type="button"
+                                className="vehicle-delete-confirm"
+                                disabled={deleting}
+                                onClick={handleDeleteVehicle}
+                            >
+                                {deleting ? "Deleting..." : "Delete Vehicle"}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }
