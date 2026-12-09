@@ -380,15 +380,24 @@ if (safeVehicles.length > 0) {
         };
     }, []);
 
-    const mileage = Number(selectedMileage) || DEFAULT_MILEAGE;
-    const price =
-        Number(fuelPrice) > 0
-            ? Number(fuelPrice)
-            : DEFAULT_FUEL_PRICE;
+    const safeMileage = Number(selectedMileage);
+const safeFuelPrice = Number(fuelPrice);
 
-    const litres = routeData?.best
-        ? routeData.best.distanceKm / mileage
-        : 0;
+const mileage =
+    Number.isFinite(safeMileage) && safeMileage > 0
+        ? safeMileage
+        : DEFAULT_MILEAGE;
+
+const price =
+    Number.isFinite(safeFuelPrice) && safeFuelPrice > 0
+        ? safeFuelPrice
+        : DEFAULT_FUEL_PRICE;
+
+const litres = routeData?.best
+    ? routeData.best.distanceKm / mileage
+    : 0;
+
+const fuelCost = litres * price;
 
     return (
         <main>
@@ -518,7 +527,7 @@ if (safeVehicles.length > 0) {
                             </div>
 
                             <div className="home-stat">
-                                <span>₹{(litres * price).toFixed(2)}</span>
+                                <span>₹{(fuelCost * price).toFixed(2)}</span>
                                 <small>Fuel cost</small>
                             </div>
                         </div>
