@@ -256,7 +256,11 @@ if (safeVehicles.length > 0) {
     setStatus({ type: "error", text: message });
     setLocating(false);
     setLoading(false);
-}
+},{
+        enableHighAccuracy: true,
+        timeout: 15000,
+        maximumAge: 0,
+    }
         );
     }, [homeUser, showStatus]);
 
