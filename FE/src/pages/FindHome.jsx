@@ -51,6 +51,14 @@ async function fetchRoadRoutes(from, to) {
 
         const data = await response.json();
 
+        if (!response.ok) {
+    throw new Error("Unable to contact the road-routing service.");
+}
+
+if (!data?.routes?.length) {
+    throw new Error("No road routes were found for this journey.");
+}
+
         if (data.code !== "Ok" || !data.routes?.length) {
             throw new Error("No road route found");
         }
