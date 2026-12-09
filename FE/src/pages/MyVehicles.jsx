@@ -11,6 +11,7 @@ export default function MyVehicles() {
     const [showForm, setShowForm] = useState(false);
     const [saving, setSaving] = useState(false);
     const [formError, setFormError] = useState("");
+    const [editingVehicle, setEditingVehicle] = useState(null);
 
     const [formData, setFormData] = useState({
         name: "",
@@ -38,6 +39,8 @@ export default function MyVehicles() {
 
     // Open the Add Vehicle form
     const openAddForm = () => {
+        setEditingVehicle(null);
+
         setFormData({
             name: "",
             mileage: "",
@@ -47,6 +50,18 @@ export default function MyVehicles() {
         setShowForm(true);
     };
 
+    // Open the form with existing vehicle details
+    const openEditForm = (vehicle) => {
+        setEditingVehicle(vehicle);
+
+        setFormData({
+            name: vehicle.name || "",
+            mileage: String(vehicle.mileage ?? ""),
+        });
+
+        setFormError("");
+        setShowForm(true);
+    };
     // Close the Add Vehicle form
     const closeForm = () => {
         if (saving) return;
@@ -66,6 +81,7 @@ export default function MyVehicles() {
     };
 
     // Save a new vehicle
+    // Add a new vehicle or update an existing vehicle
     const handleAddVehicle = async (event) => {
         event.preventDefault();
         setFormError("");
@@ -73,13 +89,11 @@ export default function MyVehicles() {
         const name = formData.name.trim();
         const mileage = Number(formData.mileage);
 
-        // Validate vehicle name
         if (!name) {
             setFormError("Please enter a vehicle name.");
             return;
         }
 
-        // Validate mileage
         if (
             formData.mileage.trim() === "" ||
             !Number.isFinite(mileage) ||
@@ -92,18 +106,37 @@ export default function MyVehicles() {
         try {
             setSaving(true);
 
-            const newVehicle = await api("/vehicles", {
-                method: "POST",
-                body: {
-                    name,
-                    mileage,
-                },
-            });
+            let savedVehicle;
 
-            // Add the newly saved vehicle to the UI
-            setVehicles((previous) => [...previous, newVehicle]);
+            if (editingVehicle) {
+                // Update existing vehicle
+                savedVehicle = await api(
+                    `/vehicles/${editingVehicle._id}`,
+                    {
+                        method: "PUT",
+                        body: { name, mileage },
+                    }
+                );
+
+                setVehicles((previous) =>
+                    previous.map((vehicle) =>
+                        vehicle._id === editingVehicle._id
+                            ? savedVehicle
+                            : vehicle
+                    )
+                );
+            } else {
+                // Create new vehicle
+                savedVehicle = await api("/vehicles", {
+                    method: "POST",
+                    body: { name, mileage },
+                });
+
+                setVehicles((previous) => [...previous, savedVehicle]);
+            }
 
             setShowForm(false);
+            setEditingVehicle(null);
 
             setFormData({
                 name: "",
@@ -111,7 +144,7 @@ export default function MyVehicles() {
             });
 
         } catch (err) {
-            setFormError(err.message || "Unable to add vehicle.");
+            setFormError(err.message || "Unable to save vehicle.");
         } finally {
             setSaving(false);
         }
@@ -182,6 +215,16 @@ export default function MyVehicles() {
                                     </span>
                                     <h3>{vehicle.name}</h3>
                                 </div>
+
+                                <div className="vehicle-card-actions">
+                                    <button
+                                        type="button"
+                                        className="vehicle-edit-btn"
+                                        onClick={() => openEditForm(vehicle)}
+                                    >
+                                        Edit
+                                    </button>
+                                </div>
                             </div>
 
                             <div className="vehicle-mileage">
@@ -244,11 +287,13 @@ export default function MyVehicles() {
                             <span>YOUR GARAGE</span>
 
                             <h3 id="vehicle-form-title">
-                                Add a Vehicle
+                                {editingVehicle ? "Edit Vehicle" : "Add a Vehicle"}
                             </h3>
 
                             <p>
-                                Enter your vehicle details to add it to your garage.
+                                {editingVehicle
+                                    ? "Update your vehicle details below."
+                                    : "Enter your vehicle details to add it to your garage."}
                             </p>
                         </div>
 
@@ -310,7 +355,11 @@ export default function MyVehicles() {
                                 className="vehicle-save-btn"
                                 disabled={saving}
                             >
-                                {saving ? "Saving..." : "Add Vehicle"}
+                                {saving
+                                    ? "Saving..."
+                                    : editingVehicle
+                                        ? "Save Changes"
+                                        : "Add Vehicle"}
                             </button>
                         </form>
                     </div>
