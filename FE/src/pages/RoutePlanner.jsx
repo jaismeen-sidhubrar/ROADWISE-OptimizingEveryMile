@@ -390,7 +390,12 @@ async function findRoute() {
     const stops = option.route.map((stop) => ({ name: stop.address, lat: stop.latitude, lng: stop.longitude }));
     const payload = {
       name: `${stops[0].name} → ${stops[stops.length - 1].name}`,
-      algorithm: option.algorithm === "2-Opt Heuristic" ? "2-opt" : "nearest-neighbour",
+      algorithm:
+    option.algorithm === "2-Opt Heuristic"
+        ? "2-opt"
+        : option.algorithm === "Longest Route"
+            ? "nearest-neighbour"
+            : "nearest-neighbour",
       algorithmName: option.algorithm,
       origin: stops[0], destination: stops[stops.length - 1], waypoints: stops.slice(1, -1),
       vehicleMileage: results.mileage,
