@@ -114,6 +114,7 @@ export default function FindHome() {
 
     // Load the logged-in user's home address and vehicles.
     useEffect(() => {
+
         if (startedRef.current) return;
         startedRef.current = true;
 
@@ -372,12 +373,13 @@ if (safeVehicles.length > 0) {
     // Remove the Leaflet map when the React page unmounts.
     useEffect(() => {
         return () => {
-            if (mapRef.current) {
-                mapRef.current.remove();
-                mapRef.current = null;
-                routeLayerRef.current = null;
-            }
-        };
+    if (mapRef.current) {
+        mapRef.current.remove();
+        mapRef.current = null;
+    }
+
+    routeLayerRef.current = null;
+};
     }, []);
 
     const safeMileage = Number(selectedMileage);
